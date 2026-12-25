@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>AgriExplain</title>
+<meta name="claude:search" content="A mobile-first app mock-up for AgriExplain, the farmer side of a tool that turns photographed or uploaded farm guides into simple explanations in English or Filipino. Screens cover a welcome page, scanning a document, checking the extracted text, reading the simplified explanation with a short feedback survey, history, saved items and profile. Forest green interface with a bottom tab bar, like a native phone app; links to a separate researcher dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ WELCOME ============ -->
+  <section class="screen welcome" data-screen="welcome" data-notabs data-public>
+    <div class="welcome-top">
+      <span class="logo xl"><svg><use href="#i-leaf"/></svg></span>
+      <h1>AgriExplain</h1>
+      <p>Understand farm guides in simple words, in English or Filipino.</p>
+    </div>
+    <svg class="welcome-art" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="80" cy="56" r="28" fill="#f5c451"/>
+      <path d="M0 120 C80 92 150 100 210 112 S320 92 360 104 V170 H0Z" fill="#1d6b3f"/>
+      <path d="M0 140 C90 120 180 130 260 134 S340 124 360 128 V170 H0Z" fill="#2f8a50"/>
+      <g stroke="#9fd67a" stroke-width="2.2" stroke-linecap="round" fill="none">
+        <path d="M150 160 q-2-14 -8-22M150 160 q2-16 8-24M150 160 v-26"/>
+        <path d="M190 162 q-2-14 -8-22M190 162 q2-16 8-24M190 162 v-26"/>
+        <path d="M230 160 q-2-14 -8-22M230 160 q2-16 8-24M230 160 v-26"/>
+        <path d="M270 162 q-2-14 -8-22M270 162 q2-16 8-24M270 162 v-26"/>
+        <path d="M310 160 q-2-14 -8-22M310 160 q2-16 8-24M310 160 v-26"/>
+      </g>
+    </svg>
+    <div class="welcome-card">
+      <p class="field-label">Choose your language</p>
+      <div class="seg" role="group" aria-label="App language" id="welcomeLang">
+        <button class="on" data-lang="en">English</button>
+        <button data-lang="fil">Filipino</button>
+      </div>
+      <button class="btn primary block lg" id="startGuest" type="button">Start now</button>
+      <p class="hint">No account needed. You can create one later to keep your history.</p>
+      <div class="captcha-slot" id="welcomeCaptcha"></div>
+      <p class="form-msg" id="welcomeMsg" role="alert"></p>
+      <a class="btn outline block" href="#signup">Create an account</a>
+      <p class="auth-switch">Already have an account? <a href="#signin">Sign in</a></p>
+      <a class="researcher-link" href="researcher.html"><svg><use href="#i-lock"/></svg>Researcher sign in</a>
+    </div>
+  </section>
+
+  <!-- ============ SIGN UP ============ -->
+  <section class="screen auth" data-screen="signup" data-notabs data-public>
+    <header class="topbar">
+      <a class="icon-btn" href="#welcome" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <span class="icon-btn ghost"></span>
+    </header>
+    <div class="pad">
+      <span class="logo"><svg><use href="#i-leaf"/></svg></span>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="lead">Optional. An account keeps your history and saved explanations, so you can read them again anytime.</p>
+      <form class="auth-form" id="signupForm" novalidate>
+        <label class="field-label" for="suName">Full name</label>
+        <input id="suName" type="text" autocomplete="name" required placeholder="Juan Dela Cruz">
+        <label class="field-label" for="suLocation">Town or province <small>Optional</small></label>
+        <input id="suLocation" type="text" autocomplete="address-level2" placeholder="Nueva Ecija">
+        <label class="field-label" for="suEmail">Email</label>
+        <input id="suEmail" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
+        <label class="field-label" for="suPassword">Password <small>At least 6 characters</small></label>
+        <input id="suPassword" type="password" autocomplete="new-password" minlength="6" required>
+        <div class="captcha-slot" id="signupCaptcha"></div>
+        <p class="form-msg" id="signupMsg" role="alert"></p>
+        <button class="btn primary block lg" type="submit">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="#signin">Sign in</a></p>
+    </div>
+  </section>
+
+  <!-- ============ SIGN IN ============ -->
+  <section class="screen auth" data-screen="signin" data-notabs data-public>
+    <header class="topbar">
+      <a class="icon-btn" href="#welcome" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <span class="icon-btn ghost"></span>
+    </header>
+    <div class="pad">
+      <span class="logo"><svg><use href="#i-leaf"/></svg></span>
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="lead">Sign in to see your saved explanations.</p>
+      <form class="auth-form" id="signinForm" novalidate>
+        <label class="field-label" for="siEmail">Email</label>
+        <input id="siEmail" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
+        <label class="field-label" for="siPassword">Password</label>
+        <input id="siPassword" type="password" autocomplete="current-password" required>
+        <div class="captcha-slot" id="signinCaptcha"></div>
+        <p class="form-msg" id="signinMsg" role="alert"></p>
+        <button class="btn primary block lg" type="submit">Sign in</button>
+      </form>
+      <p class="auth-switch">New to AgriExplain? <a href="#signup">Create an account</a></p>
+    </div>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen" data-screen="home">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo"><svg><use href="#i-leaf"/></svg></span>
+        <span class="brand-name">AgriExplain</span>
+      </div>
+      <button class="icon-btn" aria-label="Notifications"><svg><use href="#i-bell"/></svg><span class="dot"></span></button>
+    </header>
+
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="hero-hi">Magandang araw<span id="helloName"></span>!</p>
+        <h1>Farm guides, explained simply.</h1>
+        <p class="hero-sub">Take a photo of a printed guide, or upload an image or PDF. We'll explain it in plain English or Filipino.</p>
+        <div class="lang-toggle" role="group" aria-label="Explanation language">
+          <button class="on" data-lang="en">English</button>
+          <button data-lang="fil">Filipino</button>
+        </div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 360 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle cx="290" cy="46" r="24" fill="#f5c451"/>
+        <path d="M0 110 C70 82 140 92 200 104 S310 86 360 96 V150 H0Z" fill="#1d6b3f"/>
+        <path d="M0 126 C90 108 170 118 250 122 S330 112 360 116 V150 H0Z" fill="#2f8a50"/>
+        <g stroke="#9fd67a" stroke-width="2.2" stroke-linecap="round" fill="none">
+          <path d="M30 140 q-2-14 -8-22M30 140 q2-16 8-24M30 140 v-26"/>
+          <path d="M70 142 q-2-14 -8-22M70 142 q2-16 8-24M70 142 v-26"/>
+          <path d="M110 144 q-2-14 -8-22M110 144 q2-16 8-24M110 144 v-26"/>
+          <path d="M150 143 q-2-14 -8-22M150 143 q2-16 8-24M150 143 v-26"/>
+          <path d="M190 144 q-2-14 -8-22M190 144 q2-16 8-24M190 144 v-26"/>
+        </g>
+        <g transform="translate(232 62) rotate(6)">
+          <rect width="78" height="96" rx="6" fill="#fbfaf5"/>
+          <rect x="10" y="12" width="44" height="7" rx="3" fill="#14532d"/>
+          <g fill="#cfd8cf"><rect x="10" y="28" width="58" height="5" rx="2.5"/><rect x="10" y="38" width="52" height="5" rx="2.5"/><rect x="10" y="48" width="58" height="5" rx="2.5"/><rect x="10" y="58" width="40" height="5" rx="2.5"/></g>
+          <rect x="10" y="72" width="30" height="14" rx="4" fill="#f5c451"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="pad">
+      <a class="guest-banner" href="#signup" data-guest>
+        <svg><use href="#i-user"/></svg>
+        <span><b>You're using AgriExplain as a guest.</b> Create a free account to keep your history.</span>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </a>
+      <a class="btn primary block lg" href="#scan"><svg><use href="#i-camera"/></svg>Scan a document</a>
+
+      <div class="quick">
+        <a class="quick-item" href="#scan"><span class="qi-icon"><svg><use href="#i-camera"/></svg></span><b>Take photo</b><small>Printed page</small></a>
+        <label class="quick-item"><input type="file" accept="image/*" data-kind="image_upload" hidden><span class="qi-icon"><svg><use href="#i-image"/></svg></span><b>Upload image</b><small>From gallery</small></label>
+        <label class="quick-item"><input type="file" accept="application/pdf" data-kind="pdf_upload" hidden><span class="qi-icon"><svg><use href="#i-pdf"/></svg></span><b>Upload PDF</b><small>Manuals too</small></label>
+      </div>
+
+      <h2 class="sec-title">How it works</h2>
+      <ol class="steps">
+        <li><span>1</span><div><b>Capture</b><small>Photo, image or PDF of a farm guide</small></div></li>
+        <li><span>2</span><div><b>Check the text</b><small>We read the words from the page; you can fix mistakes</small></div></li>
+        <li><span>3</span><div><b>Read it simply</b><small>Get a plain explanation in English or Filipino</small></div></li>
+      </ol>
+
+      <div class="sec-head" data-member><h2 class="sec-title">Recent</h2><a href="#history" class="link">See all</a></div>
+      <div class="list" id="recentList" data-member></div>
+
+      <p class="disclaimer"><svg><use href="#i-info"/></svg>AgriExplain simplifies the document you provide. It is not professional farming advice.</p>
+    </div>
+  </section>
+
+  <!-- ============ SCAN ============ -->
+  <section class="screen" data-screen="scan">
+    <header class="topbar">
+      <a class="icon-btn" href="#home" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <h1 class="topbar-title">Scan a document</h1>
+      <button class="icon-btn" aria-label="Flash"><svg><use href="#i-flash"/></svg></button>
+    </header>
+
+    <div class="pad">
+      <div class="viewfinder">
+        <div class="vf-page">
+          <i class="w60 dark"></i><i></i><i class="w80"></i><i></i><i class="w70"></i><i class="w40"></i>
+          <i class="spacer"></i><i class="w50 dark"></i><i></i><i class="w80"></i><i class="w60"></i>
+        </div>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <div class="vf-hint"><svg><use href="#i-camera"/></svg>Tap the green button to take a photo</div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Capture mode">
+        <button class="on">Single page</button>
+        <button>Multi-page</button>
+      </div>
+
+      <div class="capture-row">
+        <label class="round-btn" aria-label="Upload image"><input type="file" accept="image/*" data-kind="image_upload" hidden><svg><use href="#i-image"/></svg></label>
+        <label class="shutter" aria-label="Take a photo"><input type="file" accept="image/*" capture="environment" data-kind="camera" hidden><span></span></label>
+        <label class="round-btn" aria-label="Upload PDF"><input type="file" accept="application/pdf" data-kind="pdf_upload" hidden><svg><use href="#i-pdf"/></svg></label>
+      </div>
+
+      <label class="dropzone">
+        <input type="file" accept="image/*,application/pdf" data-kind="auto" hidden>
+        <svg><use href="#i-upload"/></svg>
+        <b>Or choose a file</b>
+        <small>JPG, PNG or PDF · max 10 MB</small>
+      </label>
+
+      <div class="tips">
+        <h2 class="sec-title sm">Tips for a clear scan</h2>
+        <ul>
+          <li><svg><use href="#i-check"/></svg>Lay the page flat in good light</li>
+          <li><svg><use href="#i-check"/></svg>Fit the whole page inside the corners</li>
+          <li><svg><use href="#i-check"/></svg>Printed text works best, not handwriting or diagrams</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHOOSE PAGES (long PDFs) ============ -->
+  <section class="screen" data-screen="pages">
+    <header class="topbar">
+      <a class="icon-btn" href="#scan" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <h1 class="topbar-title">Choose what to explain</h1>
+      <span class="icon-btn ghost"></span>
+    </header>
+
+    <div class="pad">
+      <div class="doc-card">
+        <div class="thumb"><span class="thumb-pdf"><svg><use href="#i-pdf"/></svg></span></div>
+        <div>
+          <b id="pagesTitle">Document</b>
+          <small id="pagesMeta"></small>
+        </div>
+      </div>
+
+      <p class="lead pages-lead">This is a long document. Pick one chapter or up to <b>10 pages</b> at a time. You can come back for other parts later.</p>
+
+      <div id="tocBox">
+        <h2 class="sec-title sm">Chapters and sections</h2>
+        <div class="toc" id="tocList"></div>
+      </div>
+
+      <h2 class="sec-title sm" id="rangeTitle">Or choose pages</h2>
+      <div class="range-row">
+        <label class="fld-sm"><span>From page</span><input id="pageFrom" type="number" inputmode="numeric" min="1" value="1"></label>
+        <span class="range-dash">to</span>
+        <label class="fld-sm"><span>To page</span><input id="pageTo" type="number" inputmode="numeric" min="1" value="10"></label>
+      </div>
+      <p class="form-msg" id="pagesMsg" role="alert"></p>
+
+      <div class="page-preview">
+        <canvas id="pagePreview" aria-label="Preview of the first chosen page"></canvas>
+        <div>
+          <b id="pickSummary">Pages 1–10</b>
+          <small>Preview of the first page you chose. Check that it's the right part before continuing.</small>
+        </div>
+      </div>
+
+      <button class="btn primary block lg gap-top" id="readPagesBtn" type="button"><svg><use href="#i-scan"/></svg>Read these pages</button>
+    </div>
+  </section>
+
+  <!-- ============ REVIEW (OCR) ============ -->
+  <section class="screen" data-screen="review">
+    <header class="topbar">
+      <a class="icon-btn" href="#scan" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <h1 class="topbar-title">Check the text</h1>
+      <span class="icon-btn ghost"></span>
+    </header>
+
+    <div class="pad">
+      <ol class="progress">
+        <li class="done"><span><svg><use href="#i-check"/></svg></span>Capture</li>
+        <li class="now"><span>2</span>Check text</li>
+        <li><span>3</span>Explanation</li>
+      </ol>
+
+      <div class="doc-card">
+        <div class="thumb" id="docThumb"><i class="w60 dark"></i><i></i><i class="w80"></i><i></i><i class="w50"></i></div>
+        <div>
+          <b id="docTitle">Rice fertilizer guide.jpg</b>
+          <small id="docMeta">1 page · 62 words</small>
+          <span id="docChip"><span class="chip good"><svg><use href="#i-check"/></svg>Text is clear</span></span>
+        </div>
+      </div>
+
+      <!-- Shown while the text is being read -->
+      <div class="reading" id="reading" hidden>
+        <div class="spinner"><span class="logo"><svg><use href="#i-scan"/></svg></span></div>
+        <b id="readingStatus">Reading your document…</b>
+        <div class="bar"><i id="readingBar"></i></div>
+        <small>This happens on your phone and can take up to a minute.</small>
+      </div>
+
+      <!-- Shown if reading fails -->
+      <div class="read-error" id="readError" hidden>
+        <span class="lock-icon"><svg><use href="#i-info"/></svg></span>
+        <b>We couldn't read this document</b>
+        <p id="readErrorMsg"></p>
+        <a class="btn primary block" href="#scan">Try another photo or file</a>
+      </div>
+
+      <div id="reviewBody">
+      <label class="field-label" for="ocrText">Text from your document <small>Tap to fix any mistakes</small></label>
+      <textarea id="ocrText" rows="9"></textarea>
+
+      <p class="field-label">Explain it in</p>
+      <div class="seg" role="group" aria-label="Output language" id="reviewLang">
+        <button class="on" data-lang="en">English</button>
+        <button data-lang="fil">Filipino</button>
+      </div>
+
+      <button class="btn primary block lg gap-top" id="explainBtn" type="button"><svg><use href="#i-sparkle"/></svg>Explain this</button>
+      <p class="fine" id="reviewNote">Your document is used only to make the explanation.</p>
+      <a class="btn outline block gap-top" id="otherPart" href="#pages" hidden><svg><use href="#i-files"/></svg>Choose another part of this PDF</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOADING ============ -->
+  <section class="screen loading" data-screen="loading" data-notabs>
+    <div class="loading-box" id="loadingBox">
+      <div class="spinner"><span class="logo xl"><svg><use href="#i-leaf"/></svg></span></div>
+      <h1>Making it simple…</h1>
+      <p>This usually takes a few seconds.</p>
+      <ol class="load-steps" id="loadSteps">
+        <li class="done"><svg><use href="#i-check"/></svg>Reading the text</li>
+        <li class="now"><span class="pulse"></span>Writing a simple explanation</li>
+        <li><span class="pulse"></span>Finding words to explain</li>
+      </ol>
+      <a class="btn outline" href="#review" id="cancelExplain">Cancel</a>
+    </div>
+    <div class="loading-box" id="loadFail" hidden>
+      <span class="lock-icon warn-icon"><svg><use href="#i-info"/></svg></span>
+      <h1>Couldn't make the explanation</h1>
+      <p id="loadFailMsg"></p>
+      <button class="btn primary block" id="retryExplain" type="button">Try again</button>
+      <a class="btn outline block" href="#review">Back to the text</a>
+      <a class="btn outline block" href="#signup" id="loadFailSignup" hidden>Create a free account</a>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" data-screen="result">
+    <header class="topbar">
+      <a class="icon-btn" href="#review" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <h1 class="topbar-title">Explanation</h1>
+      <button class="icon-btn" id="shareTop" type="button" aria-label="Share"><svg><use href="#i-share"/></svg></button>
+    </header>
+
+    <div class="pad">
+      <div class="result-head">
+        <div>
+          <small id="resultTitle">Rice fertilizer guide</small>
+          <h2 id="resultHeading">When and how much fertilizer to apply</h2>
+        </div>
+        <div class="seg mini" role="group" aria-label="Language" id="resLang">
+          <button class="on" data-lang="en">EN</button>
+          <button data-lang="fil">FIL</button>
+        </div>
+      </div>
+
+      <div class="view-switch" role="group" aria-label="Show">
+        <button class="on" data-view="simple">Simple</button>
+        <button data-view="original">Original</button>
+      </div>
+
+      <article class="explain" id="explain"></article>
+
+      <div class="actions">
+        <button class="btn soft" id="listenBtn" type="button" aria-pressed="false"><svg><use href="#i-speaker"/></svg>Listen</button>
+        <button class="btn soft" id="saveBtn"><svg><use href="#i-bookmark"/></svg>Save</button>
+        <button class="btn soft" id="shareBtn" type="button"><svg><use href="#i-share"/></svg>Share</button>
+      </div>
+
+      <div id="glossaryBox">
+        <h2 class="sec-title">Words to know</h2>
+        <dl class="glossary" id="glossary"></dl>
+      </div>
+
+      <section class="survey" id="survey" aria-labelledby="surveyTitle">
+        <h2 id="surveyTitle">How was this explanation?</h2>
+        <p class="survey-sub">Your answers help our research. It takes 20 seconds.</p>
+        <div id="surveyQs"></div>
+        <label class="field-label" for="surveyNote">Anything unclear? <small>Optional</small></label>
+        <textarea id="surveyNote" rows="2" placeholder="Write here…"></textarea>
+        <button class="btn primary block gap-top" id="surveySend">Send feedback</button>
+      </section>
+
+      <p class="disclaimer"><svg><use href="#i-info"/></svg>This explanation only simplifies your document. Check with your local agricultural technician before making big decisions.</p>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="screen" data-screen="history">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo"><svg><use href="#i-leaf"/></svg></span>
+        <span class="brand-name">History</span>
+      </div>
+      <span class="icon-btn ghost"></span>
+    </header>
+    <div class="pad">
+      <div class="guest-lock" data-guest>
+        <span class="lock-icon"><svg><use href="#i-lock"/></svg></span>
+        <h2>History is for account holders</h2>
+        <p>You're using AgriExplain as a guest. Create a free account to keep your documents and explanations, and read them again anytime.</p>
+        <a class="btn primary block" href="#signup">Create a free account</a>
+        <a class="btn outline block" href="#signin">Sign in</a>
+      </div>
+      <div data-member>
+        <label class="search">
+          <svg><use href="#i-search"/></svg>
+          <input id="histSearch" type="search" placeholder="Search your documents" aria-label="Search your documents">
+        </label>
+        <div class="chips" id="histFilters"></div>
+        <div class="list" id="historyList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SAVED ============ -->
+  <section class="screen" data-screen="saved">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo"><svg><use href="#i-leaf"/></svg></span>
+        <span class="brand-name">Saved</span>
+      </div>
+      <span class="icon-btn ghost"></span>
+    </header>
+    <div class="pad">
+      <div class="guest-lock" data-guest>
+        <span class="lock-icon"><svg><use href="#i-lock"/></svg></span>
+        <h2>Saving is for account holders</h2>
+        <p>You're using AgriExplain as a guest. Create a free account to keep your documents and explanations, and read them again anytime.</p>
+        <a class="btn primary block" href="#signup">Create a free account</a>
+        <a class="btn outline block" href="#signin">Sign in</a>
+      </div>
+      <div data-member>
+        <p class="lead">Explanations you saved, ready to read again even in the field.</p>
+        <div class="list" id="savedList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE ============ -->
+  <section class="screen" data-screen="profile">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo"><svg><use href="#i-leaf"/></svg></span>
+        <span class="brand-name">Profile</span>
+      </div>
+      <span class="icon-btn ghost"></span>
+    </header>
+    <div class="pad">
+      <div class="profile-card">
+        <span class="avatar xl" id="profInitials">MS</span>
+        <div><h2 id="profName">Maria Santos</h2><small id="profMeta">Rice farmer · Nueva Ecija</small></div>
+      </div>
+      <div class="guest-actions" data-guest>
+        <a class="btn primary block" href="#signup">Create a free account</a>
+        <a class="btn outline block" href="#signin">Sign in</a>
+      </div>
+      <div class="stat-row" data-member>
+        <div><b>12</b><small>Documents</small></div>
+        <div><b>5</b><small>Saved</small></div>
+        <div><b>FIL</b><small>Language</small></div>
+      </div>
+
+      <h2 class="sec-title">Preferences</h2>
+      <div class="settings">
+        <div class="set-row"><svg><use href="#i-globe"/></svg><span>Explanation language</span><em id="profLang">Filipino</em><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="set-row"><svg><use href="#i-text"/></svg><span>Text size</span><em>Large</em><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="set-row"><svg><use href="#i-speaker"/></svg><span>Read aloud automatically</span><label class="switch"><input type="checkbox" id="readAloud"><i></i></label></div>
+        <div class="set-row"><svg><use href="#i-clipboard"/></svg><span>Ask for feedback</span><label class="switch"><input type="checkbox" id="askFeedback" checked><i></i></label></div>
+      </div>
+
+      <h2 class="sec-title">About</h2>
+      <div class="about">
+        <p>AgriExplain turns technical farm guides into simple explanations. It is part of a research study on how well AI can simplify agricultural information while keeping its original meaning.</p>
+        <p>It only explains what is in your document. It does not diagnose crop diseases, identify pests, or give professional farming advice.</p>
+      </div>
+      <div class="settings">
+        <div class="set-row"><svg><use href="#i-help"/></svg><span>Help and feedback</span><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="set-row"><svg><use href="#i-shield"/></svg><span>Privacy and your documents</span><svg class="chev"><use href="#i-chev"/></svg></div>
+        <button class="set-row" id="signOutBtn" type="button" data-member><svg><use href="#i-logout"/></svg><span>Sign out</span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <div class="captcha-slot" id="signOutCaptcha"></div>
+      </div>
+      <p class="fine center">AgriExplain · version 0.2 (UI preview, sample data)</p>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav class="tabbar" aria-label="Main">
+    <a href="#home" data-tab="home"><svg><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="#history" data-tab="history"><svg><use href="#i-clock"/></svg><span>History</span></a>
+    <a href="#scan" data-tab="scan" class="tab-scan"><span class="scan-fab"><svg><use href="#i-scan"/></svg></span><span>Scan</span></a>
+    <a href="#saved" data-tab="saved"><svg><use href="#i-bookmark"/></svg><span>Saved</span></a>
+    <a href="#profile" data-tab="profile"><svg><use href="#i-user"/></svg><span>Profile</span></a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script type="module" src="/src/farmer/main.js"></script>
+</body>
+</html>

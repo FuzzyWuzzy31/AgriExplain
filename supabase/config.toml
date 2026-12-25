@@ -1,0 +1,11 @@
+# Supabase CLI settings for AgriExplain (used when deploying Edge Functions)
+project_id = "agriexplain"
+
+[functions.simplify]
+# The project uses the new API keys, so the function checks the user's sign-in itself
+# (see supabase/functions/simplify/index.ts) instead of the platform's legacy JWT check.
+verify_jwt = false
+
+[functions.research-run]
+# Same reason: the function checks the sign-in and the researcher role itself.
+verify_jwt = false

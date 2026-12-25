@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Supabase CLI local files (can contain secrets)
+supabase/.temp/
+supabase/.branches/
+
+# Editor and OS
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
+
+# Local test files (not part of the app)
+pdfs/
+*.traineddata

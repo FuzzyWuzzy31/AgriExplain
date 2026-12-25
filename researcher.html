@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>AgriExplain Researcher Dashboard</title>
+<meta name="claude:search" content="A researcher dashboard mock-up for AgriExplain, a study comparing ChatGPT, Gemini and Claude at simplifying agricultural documents. Researchers see API credit usage, a list of test documents, a side-by-side run of the three models on the same text with automatic scores, an assessment checklist for verifying each output against the source, and a results summary with survey results. Forest green admin layout with a sidebar, also usable on a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="r locked">
+
+<!-- ============ ACCESS GATE (shown until a researcher signs in) ============ -->
+<section class="gate" id="gate" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <span class="logo"><svg><use href="#i-leaf"/></svg></span>
+    <h1 id="gateTitle">Researcher sign in</h1>
+    <p class="lead" id="gateLead">The Researcher Dashboard is for authorized researchers only.</p>
+
+    <form class="auth-form" id="gateForm" novalidate>
+      <label class="field-label" for="rEmail">Email</label>
+      <input id="rEmail" type="email" autocomplete="email" required>
+      <label class="field-label" for="rPassword">Password</label>
+      <input id="rPassword" type="password" autocomplete="current-password" required>
+      <div class="captcha-slot" id="gateCaptcha"></div>
+      <p class="form-msg" id="gateMsg" role="alert"></p>
+      <button class="btn primary block lg" type="submit">Sign in</button>
+    </form>
+
+    <div class="gate-denied" id="gateDenied" hidden>
+      <p>You're signed in as <b id="gateEmail"></b>, but this account doesn't have researcher access. Ask the project lead to add you.</p>
+      <button class="btn outline block" id="gateSignOut" type="button">Sign in with another account</button>
+    </div>
+
+    <a class="researcher-link" href="index.html">← Back to the farmer app</a>
+  </div>
+</section>
+
+<div class="r-shell">
+  <!-- ============ SIDEBAR / TOP NAV ============ -->
+  <aside class="r-side">
+    <div class="r-brand">
+      <span class="logo"><svg><use href="#i-leaf"/></svg></span>
+      <div><b>AgriExplain</b><small>Researcher</small></div>
+    </div>
+    <nav class="r-nav" aria-label="Researcher">
+      <a href="#overview" data-tab="overview"><svg><use href="#i-grid"/></svg><span class="nav-full">Overview</span><span class="nav-short" aria-hidden="true">Overview</span></a>
+      <a href="#documents" data-tab="documents"><svg><use href="#i-files"/></svg><span class="nav-full">Test documents</span><span class="nav-short" aria-hidden="true">Docs</span></a>
+      <a href="#run" data-tab="run"><svg><use href="#i-play"/></svg><span class="nav-full">Run comparison</span><span class="nav-short" aria-hidden="true">Run</span></a>
+      <a href="#checklist" data-tab="checklist"><svg><use href="#i-clipboard"/></svg><span class="nav-full">Checklist review</span><span class="nav-short" aria-hidden="true">Review</span></a>
+      <a href="#results" data-tab="results"><svg><use href="#i-chart"/></svg><span class="nav-full">Results</span><span class="nav-short" aria-hidden="true">Results</span></a>
+    </nav>
+    <div class="r-user">
+      <span class="avatar" style="background:var(--green)" id="rInitials">R1</span>
+      <div><b id="rName">Researcher 1</b><small>Authorized access</small></div>
+      <button class="icon-btn sm" id="rSignOut" type="button" aria-label="Sign out"><svg><use href="#i-logout"/></svg></button>
+    </div>
+  </aside>
+
+  <main class="r-main">
+
+    <!-- ============ OVERVIEW ============ -->
+    <section class="screen" data-screen="overview">
+      <header class="r-head">
+        <div><h1>Study overview</h1><p>Progress of the comparison between ChatGPT, Gemini and Claude.</p></div>
+        <a class="btn primary" href="#run"><svg><use href="#i-play"/></svg>New run</a>
+      </header>
+      <div class="kpis" id="kpis"></div>
+      <div class="r-grid two">
+        <section class="panel">
+          <h2>API credits</h2>
+          <p class="panel-sub">Runs stop automatically when a budget is nearly used up.</p>
+          <div id="credits"></div>
+        </section>
+        <section class="panel">
+          <h2>Runs per model</h2>
+          <p class="panel-sub">Every test document is run once per model, per language.</p>
+          <div id="runProgress"></div>
+        </section>
+      </div>
+      <section class="panel">
+        <h2>Recent activity</h2>
+        <ul class="activity" id="activity"></ul>
+      </section>
+      <p class="fine" id="overviewNote">Sample data shown for this preview.</p>
+    </section>
+
+    <!-- ============ DOCUMENTS ============ -->
+    <section class="screen" data-screen="documents">
+      <header class="r-head">
+        <div><h1>Test documents</h1><p>The fixed set of agricultural materials used in the study.</p></div>
+        <label class="btn primary" for="addDocInput" id="docsAddBtn"><svg><use href="#i-upload"/></svg>Add document</label>
+      </header>
+      <div class="r-toolbar">
+        <label class="search"><svg><use href="#i-search"/></svg><input id="docSearch" type="search" placeholder="Search documents" aria-label="Search documents"></label>
+        <div class="chips" id="docFilters"></div>
+      </div>
+      <p class="panel-sub docs-help" id="docsHelp" hidden>Only <b>test documents</b> (with a code like D01) count in the Results. Add your uploaded documents to the study with <b>Add to study</b>; practice uploads stay out.</p>
+      <div class="panel flush">
+        <table class="r-table stack" id="docTable"></table>
+      </div>
+
+      <dialog id="markDialog" class="r-dialog">
+        <form method="dialog" id="markForm">
+          <h2>Add to the study</h2>
+          <p class="panel-sub" id="markDocTitle"></p>
+          <label class="fld"><span>Test code</span><input id="markCode" required maxlength="10" pattern="[A-Za-z0-9-]+" autocomplete="off"></label>
+          <label class="fld"><span>Topic <small>(for example Rice, Corn, Livestock)</small></span><input id="markTopic" maxlength="40" autocomplete="off"></label>
+          <p class="add-status" id="markMsg" role="alert"></p>
+          <div class="dialog-actions">
+            <button class="btn outline" type="button" id="markCancel">Cancel</button>
+            <button class="btn primary" type="submit" id="markSave">Save</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <!-- ============ RUN ============ -->
+    <section class="screen" data-screen="run">
+      <header class="r-head">
+        <div><h1>Run comparison</h1><p>Same source text, same prompt, same settings for all three models.</p></div>
+      </header>
+
+      <section class="panel run-setup">
+        <div class="run-fields">
+          <div class="fld"><span>Document</span>
+            <div class="doc-pick">
+              <select id="runDoc" aria-label="Document"></select>
+              <label class="btn outline" id="addDocBtn"><svg><use href="#i-upload"/></svg>Add document
+                <input type="file" id="addDocInput" accept="image/*,application/pdf" hidden>
+              </label>
+            </div>
+          </div>
+          <div class="fld"><span>Output language</span>
+            <div class="seg" role="group" aria-label="Output language" id="runLang">
+              <button class="on" data-lang="en">English</button>
+              <button data-lang="fil">Filipino</button>
+            </div>
+          </div>
+        </div>
+        <div class="add-doc" id="addDocPanel" hidden>
+          <p id="addDocMeta"></p>
+          <div class="page-range" id="addDocPages" hidden>
+            <label>From page <input type="number" id="addFrom" min="1" inputmode="numeric"></label>
+            <label>to <input type="number" id="addTo" min="1" inputmode="numeric"></label>
+            <button class="btn primary" type="button" id="addReadBtn">Read these pages</button>
+            <button class="btn outline" type="button" id="addCancelBtn">Cancel</button>
+          </div>
+          <p class="add-status" id="addDocStatus" role="status"></p>
+        </div>
+        <div class="settings-chips" id="runSettings">
+          <span class="chip"><svg><use href="#i-lock"/></svg>Prompt v1.0 · frozen</span>
+          <span class="chip plain">Temperature 0.2</span>
+          <span class="chip plain">Max output 600 tokens</span>
+          <span class="chip plain">Model versions saved with each run</span>
+        </div>
+        <div class="model-status" id="modelStatus"></div>
+        <details class="prompt-box">
+          <summary>View standardized prompt</summary>
+          <pre id="promptText"></pre>
+        </details>
+        <div class="run-actions">
+          <button class="btn primary" id="runBtn"><svg><use href="#i-play"/></svg>Run all three models</button>
+          <label class="check-inline"><input type="checkbox" id="runForce"> Run again even if already run</label>
+          <small id="runNote">Estimated cost: about $0.01 · Gemini free-tier requests left today: 213</small>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Source text</h2>
+        <p class="panel-sub" id="sourceMeta"></p>
+        <p class="source" id="sourceText"></p>
+      </section>
+
+      <div class="outputs" id="outputs"></div>
+    </section>
+
+    <!-- ============ CHECKLIST ============ -->
+    <section class="screen" data-screen="checklist">
+      <header class="r-head">
+        <div><h1>Checklist review</h1><p>Verify each output against the original source using the predefined checklist.</p></div>
+        <span class="chip warn" id="pendingCount"></span>
+      </header>
+
+      <div class="model-switch" role="tablist" aria-label="Output to review" id="checkModels"></div>
+
+      <div class="r-grid two compare-panes">
+        <section class="panel">
+          <h2>Original source</h2>
+          <p class="source" id="checkSource"></p>
+        </section>
+        <section class="panel">
+          <h2 id="checkOutTitle">Output</h2>
+          <article class="explain plain" id="checkOutput"></article>
+        </section>
+      </div>
+
+      <form class="panel checklist" id="checklistForm">
+        <div id="checkItems"></div>
+        <label class="field-label" for="checkNotes">Reviewer notes <small>Quote any changed or added information</small></label>
+        <textarea id="checkNotes" rows="3" placeholder="For example: sentence 3 adds a yield claim that is not in the source."></textarea>
+        <div class="run-actions">
+          <button class="btn primary" type="submit"><svg><use href="#i-check"/></svg>Submit review</button>
+          <small>Signed in as Researcher 1 · second reviewer still needed for agreement</small>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section class="screen" data-screen="results">
+      <header class="r-head">
+        <div><h1>Results</h1><p>Averages across all test documents completed so far.</p></div>
+        <div class="head-actions">
+          <button class="btn outline" id="exportOutputs" type="button"><svg><use href="#i-download"/></svg>Export outputs CSV</button>
+          <button class="btn outline" id="exportChecklist" type="button"><svg><use href="#i-download"/></svg>Export checklists CSV</button>
+        </div>
+      </header>
+
+      <div class="seg res-lang" role="group" aria-label="Language" id="resLang">
+        <button class="on" data-rl="all">Both languages</button>
+        <button data-rl="en">English</button>
+        <button data-rl="fil">Filipino</button>
+      </div>
+
+      <div class="winner r-winner" id="winner"></div>
+
+      <div class="r-grid three" id="criteria"></div>
+
+      <div class="r-grid two">
+        <section class="panel">
+          <h2>Summary table</h2>
+          <p class="panel-sub">Automatic scores (mean) and checklist pass rate.</p>
+          <p class="swipe-hint" aria-hidden="true">Swipe the table sideways to see every score →</p>
+          <div class="table-scroll" tabindex="0" aria-label="Summary table (scrolls sideways)">
+            <table class="r-table" id="summaryTable"></table>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Farmer survey <span class="chip plain">Gemini · Farmer Dashboard</span></h2>
+          <p class="panel-sub" id="surveyMeta"></p>
+          <div id="surveyBars"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Do the automatic scores agree with the checklist?</h2>
+        <p class="panel-sub">Correlation between each automatic score and researcher checklist ratings.</p>
+        <div class="agree" id="agree"></div>
+      </section>
+
+      <p class="fine" id="resultsNote">Sample numbers for this preview. Real results will come from the study runs.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="/src/researcher/main.js"></script>
+</body>
+</html>

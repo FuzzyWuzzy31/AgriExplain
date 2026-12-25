@@ -1082,6 +1082,7 @@ async function checkAccess() {
   if (!isConfigured) { document.body.classList.remove('locked'); return; } // preview mode
   const session = await getSession().catch(() => null);
   if (!session) return lock('signin');
+  if (session.user?.is_anonymous) return lock('signin'); // a farmer-app guest: signing in here replaces the guest session
   try {
     const p = await getProfile();
     if (p?.role !== 'researcher') return lock('denied', p?.email || session.user.email);

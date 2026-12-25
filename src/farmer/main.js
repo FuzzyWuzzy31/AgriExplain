@@ -7,7 +7,7 @@ import { saveDocument, addExtraction, saveEditedText, listMyDocuments, fileUrl }
 import { requestExplanation, renderMarkdown, submitSurvey } from '../lib/explain.js';
 import { listSaved, saveExplanation, unsaveExplanation, explanationsFor, toExplanation } from '../lib/saved.js';
 import { supabase, isConfigured } from '../lib/supabase.js';
-import { getSession, signUp, signIn, signOut, startGuest, isGuestSession, getProfile, friendlyError, initials } from '../lib/auth.js';
+import { getSession, signUp, signIn, signOut, startGuest, isGuestSession, getProfile, updateProfile, friendlyError, initials } from '../lib/auth.js';
 import { captchaToken } from '../lib/captcha.js';
 
 injectIcons();
@@ -814,7 +814,8 @@ async function loadProfile() {
     const p = await getProfile();
     if (!p) return;
     state.lang = p.preferred_language;
-    $('#profLang').textContent = LANG_NAMES[p.preferred_language];
+    showSavedLang(p.preferred_language);
+    applyTextSize(p.text_size);
     renderResult();
     if (isGuest()) {
       $('#helloName').textContent = '';
@@ -899,6 +900,64 @@ $('#startGuest').addEventListener('click', async e => {
 });
 
 // Signing out of an account drops back to guest mode, so the app stays usable
+function showSavedLang(lang) {
+  $('#profLang').textContent = LANG_NAMES[lang] || LANG_NAMES.en;
+  $('#statLang').textContent = lang === 'fil' ? 'FIL' : 'EN';
+}
+
+/* Profile → Explanation language: switch between English and Filipino and save it as the default. */
+$('#profLangBtn').addEventListener('click', async () => {
+  const btn = $('#profLangBtn');
+  const next = $('#profLang').textContent === LANG_NAMES.fil ? 'en' : 'fil';
+  if (!isConfigured || !session) { // preview mode: nothing to save
+    state.lang = next; showSavedLang(next); renderResult(); return;
+  }
+  btn.disabled = true;
+  try {
+    await updateProfile({ preferred_language: next });
+    state.lang = next;
+    showSavedLang(next);
+    stopListening();
+    renderResult();
+    toast(next === 'fil' ? 'New explanations will be in Filipino.' : 'New explanations will be in English.');
+  } catch (err) {
+    console.error(err);
+    toast('Your language could not be saved. Please try again.');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* Profile → Text size: Normal → Large → Extra large, saved to the profile. */
+const TEXT_SIZES = ['normal', 'large', 'xlarge'];
+const TEXT_SIZE_NAMES = { normal: 'Normal', large: 'Large', xlarge: 'Extra large' };
+let textSize = 'normal';
+
+function applyTextSize(size) {
+  textSize = TEXT_SIZES.includes(size) ? size : 'normal';
+  document.body.classList.toggle('text-large', textSize === 'large');
+  document.body.classList.toggle('text-xlarge', textSize === 'xlarge');
+  $('#profTextSize').textContent = TEXT_SIZE_NAMES[textSize];
+}
+
+$('#profTextBtn').addEventListener('click', async () => {
+  const btn = $('#profTextBtn');
+  const prev = textSize;
+  const next = TEXT_SIZES[(TEXT_SIZES.indexOf(prev) + 1) % TEXT_SIZES.length];
+  applyTextSize(next); // show it right away
+  if (!isConfigured || !session) return; // preview mode: nothing to save
+  btn.disabled = true;
+  try {
+    await updateProfile({ text_size: next });
+  } catch (err) {
+    console.error(err);
+    applyTextSize(prev);
+    toast('Your text size could not be saved. Please try again.');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 $('#signOutBtn').addEventListener('click', async () => {
   if (!isConfigured) { location.hash = 'welcome'; return; }
   try {

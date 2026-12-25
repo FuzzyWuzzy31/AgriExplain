@@ -35,11 +35,12 @@
       </g>
     </svg>
     <div class="welcome-card">
-      <p class="field-label">Choose your language</p>
-      <div class="seg" role="group" aria-label="App language" id="welcomeLang">
+      <p class="field-label">Explain my documents in</p>
+      <div class="seg" role="group" aria-label="Explanation language" id="welcomeLang">
         <button class="on" data-lang="en">English</button>
         <button data-lang="fil">Filipino</button>
       </div>
+      <p class="hint lang-hint">Menus stay in English. You can change this any time in Profile.</p>
       <button class="btn primary block lg" id="startGuest" type="button">Start now</button>
       <p class="hint">No account needed. You can create one later to keep your history.</p>
       <div class="captcha-slot" id="welcomeCaptcha"></div>
@@ -463,13 +464,13 @@
       <div class="stat-row" data-member>
         <div><b>12</b><small>Documents</small></div>
         <div><b>5</b><small>Saved</small></div>
-        <div><b>FIL</b><small>Language</small></div>
+        <div><b id="statLang">EN</b><small>Language</small></div>
       </div>
 
       <h2 class="sec-title">Preferences</h2>
       <div class="settings">
-        <div class="set-row"><svg><use href="#i-globe"/></svg><span>Explanation language</span><em id="profLang">Filipino</em><svg class="chev"><use href="#i-chev"/></svg></div>
-        <div class="set-row"><svg><use href="#i-text"/></svg><span>Text size</span><em>Large</em><svg class="chev"><use href="#i-chev"/></svg></div>
+        <button type="button" class="set-row" id="profLangBtn" aria-label="Explanation language. Tap to change."><svg><use href="#i-globe"/></svg><span>Explanation language</span><em id="profLang">English</em><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" class="set-row" id="profTextBtn" aria-label="Text size. Tap to change."><svg><use href="#i-text"/></svg><span>Text size</span><em id="profTextSize">Normal</em><svg class="chev"><use href="#i-chev"/></svg></button>
         <div class="set-row"><svg><use href="#i-speaker"/></svg><span>Read aloud automatically</span><label class="switch"><input type="checkbox" id="readAloud"><i></i></label></div>
         <div class="set-row"><svg><use href="#i-clipboard"/></svg><span>Ask for feedback</span><label class="switch"><input type="checkbox" id="askFeedback" checked><i></i></label></div>
       </div>

@@ -2,7 +2,7 @@
    Off until VITE_TURNSTILE_SITE_KEY is set in .env (the site key is public; the SECRET key goes only
    in Supabase → Authentication → Attack Protection). Supabase then checks each token itself. */
 
-const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+const SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim().replace(/^['"]|['"]$/g, '');
 export const captchaOn = Boolean(SITE_KEY);
 
 const WAIT_MS = 120_000; // give up if the check is not finished in 2 minutes
@@ -45,7 +45,7 @@ export async function captchaToken(slot) {
         execution: 'execute',          // runs only when asked (on submit)
         appearance: 'interaction-only', // invisible unless a tap is needed
         callback: token => w.pending?.(null, token),
-        'error-callback': () => { w.pending?.(new Error('The security check failed. Please try again.')); return true; },
+        'error-callback': code => { console.warn('Turnstile error', code); w.pending?.(new Error(`The security check failed (code ${code}). Please try again.`)); return true; },
         'expired-callback': () => ts.reset(w.id),
       });
     } else {

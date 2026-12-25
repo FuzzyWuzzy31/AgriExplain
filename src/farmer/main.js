@@ -67,6 +67,8 @@ const state = {
   pdf: null,     // an open long PDF while choosing parts: { pdf, pageCount, outline, file, section, ... }
   myDocs: null,  // account holder's real documents from Supabase (null = use sample data)
   saved: null,   // account holder's saved explanations (null = not loaded / sample data)
+  multi: false,  // Scan → Multi-page: photos wait in a tray and are read together
+  tray: [],      // [{ file, kind, url }]
 };
 
 /* ---------- Renderers ---------- */
@@ -130,6 +132,8 @@ function renderLists() {
     ? all.slice(0, 3).map(docItem).join('')
     : empty('No documents yet. Scan or upload your first farm guide.');
   const saved = state.saved ? state.saved.map(savedListItem) : state.myDocs ? [] : all.filter(d => d.saved);
+  $('#statDocs').textContent = state.myDocs ? state.myDocs.length : isConfigured ? '–' : all.length;
+  $('#statSaved').textContent = state.saved ? state.saved.length : isConfigured ? '–' : saved.length;
   $('#savedList').innerHTML = saved.length ? saved.map(docItem).join('') : empty('Nothing saved yet. Tap Save on an explanation to keep it here.');
 
   const filters = state.myDocs ? ['All', 'Images', 'PDFs'] : ['All', 'Images', 'PDFs', 'English', 'Filipino'];
@@ -198,7 +202,7 @@ function renderSurvey() {
 
 /* ---------- Routing (hash) ---------- */
 const screens = $$('.screen').map(s => s.dataset.screen);
-const tabFor = { pages: 'scan', review: 'scan', loading: 'scan', result: 'scan' };
+const tabFor = { pages: 'scan', review: 'scan', loading: 'scan', result: 'scan', help: 'home', privacy: 'profile' };
 let loadTimer;
 let session = null; // Supabase session: a guest (anonymous) or an account, or null before 'Start now'
 const isGuest = () => isConfigured && isGuestSession(session);
@@ -230,6 +234,8 @@ function show() {
     on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   });
   window.scrollTo(0, 0);
+  if (name === 'help') hideHelpCard(); // they found it: no need for the "New here?" tip
+  else if (name === 'home') $('#helpCard').hidden = helpSeen();
 
   // Preview mode only: pretend the AI finishes after a moment
   clearTimeout(loadTimer);
@@ -243,6 +249,9 @@ document.addEventListener('click', e => {
 
   const viewBtn = e.target.closest('[data-view]');
   if (viewBtn) { state.view = viewBtn.dataset.view; stopListening(); renderResult(); return; }
+
+  const modeBtn = e.target.closest('.mode-switch [data-mode]');
+  if (modeBtn) { setMulti(modeBtn.dataset.mode === 'multi'); return; }
 
   const seg = e.target.closest('.seg button, .mode-switch button');
   if (seg) { $$('button', seg.parentElement).forEach(b => b.classList.toggle('on', b === seg)); return; }
@@ -480,8 +489,14 @@ $('#readPagesBtn').addEventListener('click', async () => {
 document.addEventListener('change', e => {
   const input = e.target.closest('input[type="file"][data-kind]');
   if (!input) return;
-  handleFile(input.files[0], input.dataset.kind);
+  const files = [...input.files];
   input.value = ''; // so choosing the same file again still works
+  const images = files.filter(f => f.type.startsWith('image/'));
+  if (state.multi && images.length && images.length === files.length) {
+    addTrayPages(images, input.dataset.kind === 'camera' ? 'camera' : 'image_upload');
+    return;
+  }
+  handleFile(files[0], input.dataset.kind);
 });
 
 // "Explain this": save the corrections, then ask Gemini (through the Edge Function)
@@ -970,6 +985,106 @@ $('#signOutBtn').addEventListener('click', async () => {
     toast(friendlyError(err));
   }
 });
+
+/* ---------- Scan → Multi-page: several photos read as one document ---------- */
+function setMulti(on) {
+  state.multi = on;
+  $$('.mode-switch [data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'multi') === on));
+  $('#imageInput').multiple = on;
+  $('#vfHint span').textContent = on ? 'Take a photo of each page, in order' : 'Tap the green button to take a photo';
+  renderTray();
+}
+
+function addTrayPages(files, kind) {
+  const room = MAX_PAGES_PER_READ - state.tray.length;
+  if (room <= 0) { toast(`You can read up to ${MAX_PAGES_PER_READ} pages at a time.`); return; }
+  if (files.length > room) toast(`Only the first ${room} were added. Up to ${MAX_PAGES_PER_READ} pages at a time.`);
+  for (const file of files.slice(0, room)) state.tray.push({ file, kind, url: URL.createObjectURL(file) });
+  renderTray();
+}
+
+function clearTray() {
+  state.tray.forEach(p => URL.revokeObjectURL(p.url));
+  state.tray = [];
+  renderTray();
+}
+
+function renderTray() {
+  const n = state.tray.length;
+  $('#pageTray').hidden = !state.multi;
+  $('#trayCount').textContent = n ? `${n} page${n === 1 ? '' : 's'}` : 'No pages yet';
+  $('#trayThumbs').innerHTML = state.tray.map((p, i) => `
+    <div class="tray-page"><img src="${p.url}" alt="Page ${i + 1}"><b>${i + 1}</b>
+      <button type="button" data-remove-page="${i}" aria-label="Remove page ${i + 1}">${icon('x')}</button></div>`).join('');
+  const btn = $('#readTrayBtn');
+  btn.disabled = n === 0;
+  btn.textContent = n ? `Read ${n} page${n === 1 ? '' : 's'}` : 'Read pages';
+}
+
+$('#trayThumbs').addEventListener('click', e => {
+  const btn = e.target.closest('[data-remove-page]');
+  if (!btn) return;
+  const [page] = state.tray.splice(Number(btn.dataset.removePage), 1);
+  URL.revokeObjectURL(page.url);
+  renderTray();
+});
+
+$('#readTrayBtn').addEventListener('click', async () => {
+  const pages = [...state.tray];
+  const n = pages.length;
+  if (!n) return;
+  if (state.current?.thumbUrl) URL.revokeObjectURL(state.current.thumbUrl);
+  closePdf();
+  const first = pages[0];
+  const thumbUrl = URL.createObjectURL(first.file);
+  state.current = { title: first.file.name.replace(/\.[a-z0-9]+$/i, ''), text: '', thumbUrl, pageCount: n, confidence: null };
+  startReading(`${n} photos`, false, thumbUrl);
+  try {
+    const texts = [];
+    const scores = [];
+    let upload = null;
+    let engine = null;
+    for (let i = 0; i < n; i++) {
+      const r = await extractImageText(pages[i].file, (f, label) =>
+        onReadProgress(f == null ? null : (i + f) / n, `Page ${i + 1} of ${n} · ${label}`));
+      if (r.text) texts.push(r.text);
+      if (r.confidence != null) scores.push(r.confidence);
+      upload ||= r.upload; // the first page is kept as the document's picture
+      engine = r.engine;
+    }
+    const confidence = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+    const result = { text: texts.join('\n\n'), confidence, method: 'ocr', engine, pageCount: n, upload };
+    clearTray();
+    await finishReading({ file: first.file, kind: first.kind, result });
+  } catch (err) {
+    showReadError(err); // the tray stays, so the user can try again
+  }
+});
+
+/* ---------- Profile → Leave guest mode ---------- */
+$('#leaveGuestBtn').addEventListener('click', async () => {
+  if (!isGuest()) return;
+  if (!confirm('Leave guest mode? The documents you scanned as a guest will no longer be available on this phone.')) return;
+  try {
+    await signOut();
+    state.current = null;
+    clearTray();
+    location.hash = 'welcome';
+  } catch (err) {
+    toast(friendlyError(err));
+  }
+});
+
+/* ---------- Help & tips: a one-time "New here?" card on Home ---------- */
+const HELP_KEY = 'agriexplain-help-seen';
+function helpSeen() {
+  try { return localStorage.getItem(HELP_KEY) === '1'; } catch { return false; }
+}
+function hideHelpCard() {
+  try { localStorage.setItem(HELP_KEY, '1'); } catch { /* private mode: the card just comes back */ }
+  $('#helpCard').hidden = true;
+}
+$('#helpCardClose').addEventListener('click', hideHelpCard);
 
 /* ---------- Boot ---------- */
 if (!isConfigured) $('#ocrText').value = source; // preview mode sample

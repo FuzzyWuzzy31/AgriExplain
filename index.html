@@ -108,7 +108,7 @@
         <span class="logo"><svg><use href="#i-leaf"/></svg></span>
         <span class="brand-name">AgriExplain</span>
       </div>
-      <button class="icon-btn" aria-label="Notifications"><svg><use href="#i-bell"/></svg><span class="dot"></span></button>
+      <a class="icon-btn" href="#help" aria-label="Help and tips"><svg><use href="#i-help"/></svg></a>
     </header>
 
     <div class="hero">
@@ -142,6 +142,10 @@
     </div>
 
     <div class="pad">
+      <div class="help-card" id="helpCard" hidden>
+        <a href="#help"><svg><use href="#i-help"/></svg><span><b>New here?</b><small>See how AgriExplain works in 1 minute.</small></span></a>
+        <button class="icon-btn" id="helpCardClose" type="button" aria-label="Hide this tip"><svg><use href="#i-x"/></svg></button>
+      </div>
       <a class="guest-banner" href="#signup" data-guest>
         <svg><use href="#i-user"/></svg>
         <span><b>You're using AgriExplain as a guest.</b> Create a free account to keep your history.</span>
@@ -174,7 +178,7 @@
     <header class="topbar">
       <a class="icon-btn" href="#home" aria-label="Back"><svg><use href="#i-back"/></svg></a>
       <h1 class="topbar-title">Scan a document</h1>
-      <button class="icon-btn" aria-label="Flash"><svg><use href="#i-flash"/></svg></button>
+      <span class="icon-btn ghost"></span>
     </header>
 
     <div class="pad">
@@ -184,18 +188,27 @@
           <i class="spacer"></i><i class="w50 dark"></i><i></i><i class="w80"></i><i class="w60"></i>
         </div>
         <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="vf-hint"><svg><use href="#i-camera"/></svg>Tap the green button to take a photo</div>
+        <div class="vf-hint" id="vfHint"><svg><use href="#i-camera"/></svg><span>Tap the green button to take a photo</span></div>
       </div>
 
       <div class="mode-switch" role="group" aria-label="Capture mode">
-        <button class="on">Single page</button>
-        <button>Multi-page</button>
+        <button class="on" data-mode="single" type="button">Single page</button>
+        <button data-mode="multi" type="button">Multi-page</button>
       </div>
 
       <div class="capture-row">
-        <label class="round-btn" aria-label="Upload image"><input type="file" accept="image/*" data-kind="image_upload" hidden><svg><use href="#i-image"/></svg></label>
+        <label class="round-btn" aria-label="Upload image"><input type="file" accept="image/*" data-kind="image_upload" id="imageInput" hidden><svg><use href="#i-image"/></svg></label>
         <label class="shutter" aria-label="Take a photo"><input type="file" accept="image/*" capture="environment" data-kind="camera" hidden><span></span></label>
         <label class="round-btn" aria-label="Upload PDF"><input type="file" accept="application/pdf" data-kind="pdf_upload" hidden><svg><use href="#i-pdf"/></svg></label>
+      </div>
+
+      <div class="page-tray" id="pageTray" hidden>
+        <div class="tray-head">
+          <b id="trayCount">No pages yet</b>
+          <small>Take a photo of each page in order (up to 10), then read them together.</small>
+        </div>
+        <div class="tray-thumbs" id="trayThumbs"></div>
+        <button class="btn primary block" id="readTrayBtn" type="button" disabled>Read pages</button>
       </div>
 
       <label class="dropzone">
@@ -460,10 +473,11 @@
       <div class="guest-actions" data-guest>
         <a class="btn primary block" href="#signup">Create a free account</a>
         <a class="btn outline block" href="#signin">Sign in</a>
+        <button class="link-btn" id="leaveGuestBtn" type="button">Leave guest mode</button>
       </div>
       <div class="stat-row" data-member>
-        <div><b>12</b><small>Documents</small></div>
-        <div><b>5</b><small>Saved</small></div>
+        <div><b id="statDocs">–</b><small>Documents</small></div>
+        <div><b id="statSaved">–</b><small>Saved</small></div>
         <div><b id="statLang">EN</b><small>Language</small></div>
       </div>
 
@@ -481,13 +495,138 @@
         <p>It only explains what is in your document. It does not diagnose crop diseases, identify pests, or give professional farming advice.</p>
       </div>
       <div class="settings">
-        <div class="set-row"><svg><use href="#i-help"/></svg><span>Help and feedback</span><svg class="chev"><use href="#i-chev"/></svg></div>
-        <div class="set-row"><svg><use href="#i-shield"/></svg><span>Privacy and your documents</span><svg class="chev"><use href="#i-chev"/></svg></div>
+        <a class="set-row" href="#help"><svg><use href="#i-help"/></svg><span>Help and tips</span><svg class="chev"><use href="#i-chev"/></svg></a>
+        <a class="set-row" href="#privacy"><svg><use href="#i-shield"/></svg><span>Privacy and your documents</span><svg class="chev"><use href="#i-chev"/></svg></a>
         <a class="set-row" href="researcher.html"><svg><use href="#i-lock"/></svg><span>Researcher sign in</span><svg class="chev"><use href="#i-chev"/></svg></a>
         <button class="set-row" id="signOutBtn" type="button" data-member><svg><use href="#i-logout"/></svg><span>Sign out</span><svg class="chev"><use href="#i-chev"/></svg></button>
         <div class="captcha-slot" id="signOutCaptcha"></div>
       </div>
-      <p class="fine center">AgriExplain · version 0.2 (UI preview, sample data)</p>
+      <p class="fine center">AgriExplain · version 0.3 · Part of a research study</p>
+    </div>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section class="screen" data-screen="help">
+    <header class="topbar">
+      <a class="icon-btn" href="#home" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <h1 class="topbar-title">Help &amp; tips</h1>
+      <span class="icon-btn ghost"></span>
+    </header>
+
+    <div class="pad help">
+      <div class="help-steps">
+        <h2 class="sec-title sm">How AgriExplain works</h2>
+        <ol>
+          <li><b>Scan or upload</b><span>Take a photo of a printed farm guide, or choose an image or PDF.</span></li>
+          <li><b>Check the text</b><span>Your phone reads the words. Fix any mistakes it made.</span></li>
+          <li><b>Read the simple version</b><span>Get a short explanation in English or Filipino.</span></li>
+        </ol>
+      </div>
+
+      <details class="help-item" open>
+        <summary><svg><use href="#i-camera"/></svg><span>Taking a clear photo</span></summary>
+        <ul>
+          <li>Lay the page flat in good light. Daylight near a window works well.</li>
+          <li>Avoid shadows and shiny glare on the paper.</li>
+          <li>Fit the whole page inside the corners, and hold the phone steady.</li>
+          <li>One page per photo. Printed text works best, not handwriting or drawings.</li>
+          <li>Several pages? Tap <b>Multi-page</b>, take a photo of each page in order, then tap <b>Read pages</b>.</li>
+          <li>Use your camera's flash only when it's dark, because it can cause glare.</li>
+        </ul>
+      </details>
+
+      <details class="help-item">
+        <summary><svg><use href="#i-pdf"/></svg><span>Uploading an image or PDF</span></summary>
+        <ul>
+          <li>You can choose a JPG, PNG or PDF file up to 10 MB.</li>
+          <li>For a long PDF, pick a chapter or up to 10 pages at a time. Check the preview to make sure it's the right part.</li>
+          <li>Reading the pages happens on your phone and can take up to a minute.</li>
+        </ul>
+      </details>
+
+      <details class="help-item">
+        <summary><svg><use href="#i-text"/></svg><span>Checking the text</span></summary>
+        <ul>
+          <li>Tap the text to fix wrong words, especially numbers like amounts, days and measurements.</li>
+          <li>The explanation only uses this text, so a wrong number here means a wrong number in the explanation.</li>
+          <li>Choose English or Filipino, then tap <b>Explain this</b>.</li>
+        </ul>
+      </details>
+
+      <details class="help-item">
+        <summary><svg><use href="#i-sparkle"/></svg><span>Reading your explanation</span></summary>
+        <ul>
+          <li><b>EN / FIL</b> switches the language of the explanation.</li>
+          <li><b>Simple / Original</b> lets you compare it with your document's text.</li>
+          <li><b>Words to know</b> explains difficult terms.</li>
+          <li><b>Listen</b> reads the explanation out loud.</li>
+          <li><b>Save</b> keeps it in your Saved list. <b>Share</b> sends it to others.</li>
+        </ul>
+      </details>
+
+      <details class="help-item">
+        <summary><svg><use href="#i-bookmark"/></svg><span>History and Saved</span></summary>
+        <ul>
+          <li><b>History</b> shows documents you scanned before. Tap one to open it again.</li>
+          <li><b>Saved</b> keeps the explanations you want to find quickly.</li>
+          <li>Both need a free account. As a guest, create an account in Profile to keep your documents.</li>
+        </ul>
+      </details>
+
+      <details class="help-item">
+        <summary><svg><use href="#i-globe"/></svg><span>Your settings</span></summary>
+        <ul>
+          <li>In <b>Profile</b>, tap <b>Explanation language</b> to choose English or Filipino for new explanations.</li>
+          <li>Tap <b>Text size</b> to make the explanation bigger and easier to read.</li>
+          <li>Menus and buttons stay in English.</li>
+        </ul>
+      </details>
+
+      <details class="help-item">
+        <summary><svg><use href="#i-clipboard"/></svg><span>Giving feedback</span></summary>
+        <ul>
+          <li>Under each explanation, answer <b>How was this explanation?</b>. It takes a few seconds.</li>
+          <li>AgriExplain is part of a research study. Your answers help us learn how well AI explains farm guides.</li>
+        </ul>
+      </details>
+
+      <div class="flag-note help-warn"><svg><use href="#i-flag"/></svg>
+        <span><b>Always double-check.</b> AI can make mistakes. Before using fertilizer, pesticide or other chemicals, follow the product label and ask your local agricultural technician or Municipal Agriculture Office.</span>
+      </div>
+
+      <a class="btn primary block lg" href="#scan">Scan a document</a>
+    </div>
+  </section>
+
+  <!-- ============ PRIVACY ============ -->
+  <section class="screen" data-screen="privacy">
+    <header class="topbar">
+      <a class="icon-btn" href="#profile" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <h1 class="topbar-title">Privacy</h1>
+      <span class="icon-btn ghost"></span>
+    </header>
+
+    <div class="pad help">
+      <div class="help-item privacy">
+        <h2><svg><use href="#i-scan"/></svg>Reading your document</h2>
+        <p>The words in your photo or PDF are read on your phone. The picture is not sent anywhere to be read.</p>
+      </div>
+      <div class="help-item privacy">
+        <h2><svg><use href="#i-sparkle"/></svg>Making the explanation</h2>
+        <p>Only the text is sent through our server to Google's Gemini AI to write the simple explanation. Please don't scan documents with personal details like names, addresses or ID numbers.</p>
+      </div>
+      <div class="help-item privacy">
+        <h2><svg><use href="#i-user"/></svg>With an account</h2>
+        <p>Your file, its text and the explanations are saved to your account so you can open them again in History and Saved. Only you can see them.</p>
+      </div>
+      <div class="help-item privacy">
+        <h2><svg><use href="#i-clock"/></svg>As a guest</h2>
+        <p>Your file is not stored. Only the text and explanation are kept, and guest data is deleted automatically after 30 days of not using the app.</p>
+      </div>
+      <div class="help-item privacy">
+        <h2><svg><use href="#i-clipboard"/></svg>The research study</h2>
+        <p>AgriExplain is part of a research study. The researchers can read your answers to <b>How was this explanation?</b>, but not your documents. Results are reported only as totals, never by name.</p>
+      </div>
     </div>
   </section>
 

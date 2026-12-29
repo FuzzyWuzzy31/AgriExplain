@@ -129,9 +129,9 @@ Deno.serve(async req => {
             if (!hasKey(j)) throw new UserError(`${j} is not connected.`, 'not_connected', 503);
             const b = budgetOf(j);
             if (j === 'gemini' && b.daily_request_limit && await requestsToday(admin, 'gemini', startOfPacificDay()) >= b.daily_request_limit) {
-              throw new UserError(`Gemini's free daily limit (${b.daily_request_limit}) is used up. It resets at 4 pm Philippine time.`, 'daily_limit', 429);
+              throw new UserError(`Gemini's daily limit (${b.daily_request_limit}) is used up. It resets at 4 pm Philippine time.`, 'daily_limit', 429);
             }
-            if (j !== 'gemini' && b.budget_usd && await spentUsd(admin, j) >= Number(b.budget_usd) * STOP_AT) {
+            if (b.budget_usd && await spentUsd(admin, j) >= Number(b.budget_usd) * STOP_AT) {
               throw new UserError(`95% of the $${b.budget_usd} credit budget is used.`, 'budget', 402);
             }
             if (!sentences.length) throw new UserError('The output has no sentences.', 'bad_request', 400);
@@ -231,12 +231,12 @@ Deno.serve(async req => {
         if (cached) return { provider: p, status: 'cached', explanation: publicView(cached) };
       }
 
-      // Limits: Gemini free-tier requests per day; paid credit budgets
+      // Limits: optional Gemini requests per day; credit budgets
       const b = budgetOf(p);
       if (p === 'gemini' && b.daily_request_limit && await requestsToday(admin, 'gemini', dayStart) >= b.daily_request_limit) {
-        throw new UserError(`Gemini's free daily limit (${b.daily_request_limit}) is used up. It resets at midnight Pacific time (4 pm Philippine time).`, 'daily_limit', 429);
+        throw new UserError(`Gemini's daily limit (${b.daily_request_limit}) is used up. It resets at midnight Pacific time (4 pm Philippine time).`, 'daily_limit', 429);
       }
-      if (p !== 'gemini' && b.budget_usd && await spentUsd(admin, p) >= Number(b.budget_usd) * STOP_AT) {
+      if (b.budget_usd && await spentUsd(admin, p) >= Number(b.budget_usd) * STOP_AT) {
         throw new UserError(`95% of the $${b.budget_usd} credit budget is used. Raise the budget to keep running.`, 'budget', 402);
       }
 

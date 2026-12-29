@@ -5,11 +5,11 @@
 //   { "title", "explanation", "key_terms": [{ "term", "meaning" }] }
 //
 // Secrets (Supabase Dashboard → Edge Functions → Secrets):
-//   GEMINI_API_KEY      Gemini (free tier)              GEMINI_MODEL   optional
+//   GEMINI_API_KEY      Gemini (paid, $5 credit)            GEMINI_MODEL   optional
 //   OPENAI_API_KEY      ChatGPT (researchers only)      OPENAI_MODEL   optional
 //   ANTHROPIC_API_KEY   Claude (researchers only)       CLAUDE_MODEL   optional
 //   CLAUDE_FALLBACKS    optional, "on" to allow Claude's refusal fallback (off by default, see callClaude)
-//   OPENAI_PRICE_IN / OPENAI_PRICE_OUT, CLAUDE_PRICE_IN / CLAUDE_PRICE_OUT
+//   OPENAI_PRICE_IN / OPENAI_PRICE_OUT, CLAUDE_PRICE_IN / CLAUDE_PRICE_OUT, GEMINI_PRICE_IN / GEMINI_PRICE_OUT
 //                       optional, USD per 1M tokens, when the model is not in the PRICES table
 // =====================================================================
 import { type SupabaseClient } from 'npm:@supabase/supabase-js@2';
@@ -36,12 +36,12 @@ export const hasKey = (p: Provider) => Boolean(Deno.env.get(KEY_NAMES[p]));
 const PRICES: Record<string, [number, number]> = {
   'claude-opus-5-6': [4, 20], 'claude-opus-5-5': [4, 20], 'claude-sonnet-5-6': [2, 10], 'claude-haiku-5-5': [0.1, 0.5],
   'claude-opus-4-8': [5, 25], 'claude-sonnet-5': [2, 10],
+  'gemini-helium': [1.5, 7.5],
   'gpt-6.3-astra': [8, 40], 'gpt-6.2-sol': [2, 10], 'gpt-6.1-terra': [1, 5], 'gpt-6-luna': [0.1, 0.5],
 };
 
 export function costUsd(provider: Provider, model: string, inputTokens: number, outputTokens: number): number {
-  if (provider === 'gemini') return 0; // free tier
-  const env = provider === 'openai' ? 'OPENAI' : 'CLAUDE';
+  const env = provider === 'openai' ? 'OPENAI' : provider === 'gemini' ? 'GEMINI' : 'CLAUDE';
   const override = [Number(Deno.env.get(`${env}_PRICE_IN`)), Number(Deno.env.get(`${env}_PRICE_OUT`))];
   const known = Object.entries(PRICES).find(([id]) => model === id || model.startsWith(id + '-'))?.[1];
   const [pin, pout] = override[0] && override[1] ? override : known ?? (provider === 'anthropic' ? [4, 20] : [8, 40]); // unknown: assume a high price

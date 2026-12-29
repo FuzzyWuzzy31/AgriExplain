@@ -207,7 +207,7 @@ function renderRun() {
       <span class="chip plain">Model versions saved with each run</span>`;
     $('#modelStatus').innerHTML = orderedModels().map(m => {
       const p = st.providers[PROVIDER_OF[m.id]];
-      const use = PROVIDER_OF[m.id] === 'gemini'
+      const use = PROVIDER_OF[m.id] === 'gemini' && !Number(p.budget_usd)
         ? (p.daily_limit ? `${Math.max(0, p.daily_limit - p.requests_today)} of ${p.daily_limit} free requests left today` : 'free tier')
         : (p.budget_usd ? `${money(p.spent_usd)} of $${Number(p.budget_usd).toFixed(2)} credit used` : `${money(p.spent_usd)} used`);
       return `<div class="ms ${p.connected ? 'on' : 'off'}">
@@ -770,7 +770,7 @@ function renderOverviewLive() {
   const st = live.status?.providers;
   $('#credits').innerHTML = st ? PROVIDERS.map(p => {
     const s = st[p], m = modelOfProvider(p);
-    const isFree = p === 'gemini';
+    const isFree = p === 'gemini' && !Number(s.budget_usd); // Gemini on the free tier: count requests, not dollars
     const used = isFree ? s.requests_today : s.spent_usd;
     const lim = isFree ? s.daily_limit : Number(s.budget_usd);
     const pc = lim ? Math.min(100, pct(used, lim)) : 0;

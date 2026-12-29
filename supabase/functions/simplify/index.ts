@@ -13,7 +13,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
   LANGUAGE_NAMES, MAX_OUTPUT_TOKENS, MAX_SOURCE_CHARS, UserError, callGemini, countSince, cors, currentGeminiModel,
-  fillPrompt, listGeminiModels, withRetry, parseAnswer, publicView, reply, serviceKey, sha256, startOfPacificDay, type Row,
+  costUsd, fillPrompt, listGeminiModels, withRetry, parseAnswer, publicView, reply, serviceKey, sha256, startOfPacificDay, type Row,
 } from '../_shared/ai.ts';
 
 const TEMPERATURE = 0.2; // low = consistent, faithful wording
@@ -72,7 +72,7 @@ Deno.serve(async req => {
       .order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (cached) return reply({ explanation: publicView(cached), cached: true });
 
-    // 6. Limits: per person per day, and the whole project's Gemini free-tier budget
+    // 6. Limits: per person per day, the optional Gemini requests-per-day cap, and the Gemini credit budget
     const dayStart = startOfPacificDay();
     const limit = user.is_anonymous ? LIMIT_GUEST : LIMIT_ACCOUNT;
     if (await countSince(admin, { created_by: user.id, run_type: 'farmer' }, dayStart) >= limit) {
@@ -82,13 +82,23 @@ Deno.serve(async req => {
           : `You've reached today's limit of ${limit} explanations. Please come back tomorrow.`,
         'daily_limit', 429);
     }
-    const { data: budget } = await admin.from('api_budgets').select('is_connected, daily_request_limit').eq('provider', 'gemini').single();
+    const { data: budget } = await admin.from('api_budgets').select('is_connected, daily_request_limit, budget_usd').eq('provider', 'gemini').single();
     if (budget && !budget.is_connected) throw new UserError('The AI is turned off right now.', 'not_configured', 503);
     // Gemini requests today: explanations plus researcher fact-check calls (same free quota)
     const { count: judgeCount } = await admin.from('judge_calls').select('id', { count: 'exact', head: true })
       .eq('judge_provider', 'gemini').gte('created_at', dayStart.toISOString());
     if (budget?.daily_request_limit && (await countSince(admin, { provider: 'gemini' }, dayStart)) + (judgeCount ?? 0) >= budget.daily_request_limit) {
-      throw new UserError('AgriExplain has reached its free daily limit. Please try again tomorrow.', 'busy', 429);
+      throw new UserError('AgriExplain has reached its daily limit. Please try again tomorrow.', 'busy', 429);
+    }
+    if (budget?.budget_usd) {
+      const [{ data: spent }, { data: judged }] = await Promise.all([
+        admin.from('explanations').select('cost_usd').eq('provider', 'gemini'),
+        admin.from('judge_calls').select('cost_usd').eq('judge_provider', 'gemini'),
+      ]);
+      const total = [...(spent ?? []), ...(judged ?? [])].reduce((sum: number, r: Row) => sum + Number(r.cost_usd ?? 0), 0);
+      if (total >= Number(budget.budget_usd) * 0.95) {
+        throw new UserError('AgriExplain has used up its AI credit for now. Please try again later.', 'busy', 429);
+      }
     }
 
     // 7. Ask Gemini
@@ -111,7 +121,7 @@ Deno.serve(async req => {
       input_tokens: result.inputTokens,
       output_tokens: result.outputTokens,
       latency_ms: latency,
-      cost_usd: 0, // free tier
+      cost_usd: costUsd('gemini', result.model, result.inputTokens ?? 0, result.outputTokens ?? 0),
       created_by: user.id,
       source_hash: sourceHash,
     }).select().single();

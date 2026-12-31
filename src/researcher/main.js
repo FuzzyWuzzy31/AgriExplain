@@ -885,7 +885,7 @@ function renderResultsLive() {
     order.map(p => { const m = modelOfProvider(p), s = sum[p]; return `<tr>
       <td><span class="mname"><span class="mdot" style="background:${m.color}"></span>${m.name}</span></td>
       <td>${s.outputs}</td>${cell(p, 'fidelity', false, 0, '%')}${cell(p, rk, !readEn, readEn ? 0 : 1, '')}${cell(p, 'unsupported', true, 1, '%')}${cell(p, 'checklist', false, 0, '%')}
-      <td>${num(s.latency_s, 1, 's')}</td><td>${p === 'gemini' ? 'free' : '$' + s.cost.toFixed(2)}</td></tr>`; }).join('')}</tbody>`;
+      <td>${num(s.latency_s, 1, 's')}</td><td>$${s.cost.toFixed(2)}</td></tr>`; }).join('')}</tbody>`;
 
   const sv = surveySummary(surveys);
   $('#surveyMeta').textContent = sv.n ? `${sv.n} response${sv.n === 1 ? '' : 's'} · average on a 1–5 scale` : 'No farmer survey responses yet';

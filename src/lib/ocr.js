@@ -7,13 +7,14 @@
 export const OCR_ENGINE = 'tesseract.js';
 const OCR_LANGS = ['eng', 'fil'];      // Tesseract language codes: English + Filipino
 const MAX_IMAGE_SIDE = 2000;           // px: big enough for OCR, small enough to upload on mobile data
+const MIN_LINE_CONFIDENCE = 50;        // lines below this are almost always pictures read as letters
 export const MAX_PDF_PAGES = 500;      // biggest PDF we open at all
 export const MAX_PAGES_PER_READ = 10;  // most pages explained at once
 export const MAX_FILE_MB = 50;         // Supabase free plan limit per file
 
 /* ---------- Images ---------- */
 
-/** Resizes a photo to at most 2000 px and re-saves it as JPEG. Returns a Blob. */
+/** Resizes a photo to at most 2000 px. Returns { canvas, blob }: the canvas (full quality) is read, the JPEG blob is stored. */
 export async function prepareImage(file) {
   const bitmap = await createImageBitmap(file); // also applies the phone's rotation (EXIF)
   const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
@@ -22,8 +23,9 @@ export async function prepareImage(file) {
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  return new Promise((resolve, reject) =>
+  const blob = await new Promise((resolve, reject) =>
     canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Could not read this image.'))), 'image/jpeg', 0.85));
+  return { canvas, blob };
 }
 
 let workerPromise = null;
@@ -32,8 +34,13 @@ let progressHandler = () => {};
 /** One Tesseract worker, created once and reused. */
 function getWorker() {
   if (!workerPromise) {
-    workerPromise = import('tesseract.js').then(({ createWorker }) =>
-      createWorker(OCR_LANGS, 1, { logger: m => progressHandler(m) }));
+    workerPromise = import('tesseract.js').then(async ({ createWorker }) => {
+      const worker = await createWorker(OCR_LANGS, 1, { logger: m => progressHandler(m) });
+      // Automatic page layout (Tesseract's PSM 3). The default treats the whole image as one block of text,
+      // which turns fliers and pages with photos or columns into nonsense.
+      await worker.setParameters({ tessedit_pageseg_mode: '3' });
+      return worker;
+    });
     workerPromise.catch(() => { workerPromise = null; }); // allow a retry after a network error
   }
   return workerPromise;
@@ -46,8 +53,39 @@ async function ocrImage(image, onProgress) {
     else if (m.status?.includes('loading') || m.status?.includes('initializing')) onProgress?.(null, 'Getting the reader ready');
   };
   const worker = await getWorker();
-  const { data } = await worker.recognize(image);
-  return { text: cleanText(data.text), confidence: Math.round(data.confidence) };
+  const { data } = await worker.recognize(image, {}, { text: true, blocks: true });
+  return layoutText(data);
+}
+
+/**
+ * Builds the text from Tesseract's blocks: drops low-confidence lines (photos read as letters)
+ * and puts the blocks in reading order, column by column, top to bottom.
+ */
+function layoutText(data) {
+  const blocks = (data.blocks || []).map(b => {
+    const lines = b.paragraphs.flatMap(p => p.lines.filter(l => l.confidence >= MIN_LINE_CONFIDENCE).map(l => l.text.trim()).filter(Boolean)
+      .concat(['']));                                      // blank line between paragraphs
+    const kept = b.paragraphs.flatMap(p => p.lines).filter(l => l.confidence >= MIN_LINE_CONFIDENCE);
+    return { bbox: b.bbox, text: lines.join('\n').trim(), kept };
+  }).filter(b => b.text);
+  if (!blocks.length) return { text: cleanText(data.text), confidence: Math.round(data.confidence) };
+
+  // Columns: blocks whose left–right spans overlap by at least half of the narrower one
+  const columns = [];
+  for (const b of [...blocks].sort((a, c) => a.bbox.x0 - c.bbox.x0)) {
+    const col = columns.find(c => {
+      const overlap = Math.min(c.x1, b.bbox.x1) - Math.max(c.x0, b.bbox.x0);
+      return overlap >= 0.5 * Math.min(c.x1 - c.x0, b.bbox.x1 - b.bbox.x0);
+    });
+    if (col) { col.blocks.push(b); col.x0 = Math.min(col.x0, b.bbox.x0); col.x1 = Math.max(col.x1, b.bbox.x1); }
+    else columns.push({ x0: b.bbox.x0, x1: b.bbox.x1, blocks: [b] });
+  }
+  const ordered = columns.sort((a, c) => a.x0 - c.x0).flatMap(c => c.blocks.sort((a, d) => a.bbox.y0 - d.bbox.y0));
+
+  const lines = ordered.flatMap(b => b.kept);
+  const words = lines.reduce((n, l) => n + (l.words?.length || 1), 0);
+  const confidence = Math.round(lines.reduce((sum, l) => sum + l.confidence * (l.words?.length || 1), 0) / words);
+  return { text: cleanText(ordered.map(b => b.text).join('\n\n')), confidence };
 }
 
 /**
@@ -58,9 +96,9 @@ async function ocrImage(image, onProgress) {
 export async function extractImageText(file, onProgress) {
   if (!file.type.startsWith('image/')) throw new Error('Please choose a photo, an image or a PDF file.');
   onProgress?.(null, 'Preparing the photo');
-  const image = await prepareImage(file);
-  const r = await ocrImage(image, onProgress);
-  return { ...r, method: 'ocr', engine: OCR_ENGINE, pageCount: 1, upload: image };
+  const { canvas, blob } = await prepareImage(file);
+  const r = await ocrImage(canvas, onProgress); // read the lossless canvas: JPEG blur hurts small print
+  return { ...r, method: 'ocr', engine: OCR_ENGINE, pageCount: 1, upload: blob };
 }
 
 /* ---------- PDFs ---------- */

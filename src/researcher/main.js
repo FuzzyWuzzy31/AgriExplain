@@ -10,7 +10,7 @@ import { renderMarkdown } from '../lib/explain.js';
 import {
   loadStudy, listTestDocuments, nextTestCode, markTestDocument, unmarkTestDocument, docType, summarize,
   agreementWithChecklist, surveySummary, outputsCsv, checklistCsv, downloadCsv, PROVIDERS, PROVIDER_NAME, LANGS,
-  isStale,
+  isStale, rankStudy,
 } from '../lib/results.js';
 import { isConfigured } from '../lib/supabase.js';
 import { getSession, signIn, signOut, getProfile, friendlyError, initials } from '../lib/auth.js';
@@ -690,18 +690,58 @@ function checkKey() {
 }
 
 /* ---------- Results ---------- */
+const ordinal = n => ['1st', '2nd', '3rd'][n] ?? `${n + 1}th`;
+
+/** Overall ranking panel. res: result of rankStudy() (or sample data in preview). */
+function renderOverall(res) {
+  const body = $('#overallBody');
+  if (!res.order.length) {
+    body.innerHTML = `<p class="out-foot">${icon('info')}Appears once all three models have current scores for at least one document and language.</p>`;
+    return;
+  }
+  const n = res.blocks.length;
+  const rk = v => (v == null ? '—' : v.toFixed(2));
+  const f = res.friedman;
+  let test = 'The significance test needs at least two complete documents.';
+  if (f?.p != null) {
+    const pTxt = f.p < 0.001 ? 'p < 0.001' : `p = ${f.p.toFixed(3)}`;
+    test = `Friedman test: χ²(${f.df}) = ${f.chi2.toFixed(2)}, ${pTxt}. ` + (f.p < 0.05
+      ? 'The differences between the models are statistically significant.'
+      : 'The differences are not statistically significant, so they could be due to chance.')
+      + (n < 10 ? ' With few documents this result is only approximate.' : '');
+  }
+  body.innerHTML = `
+    <div class="table-scroll" tabindex="0" aria-label="Overall ranking (scrolls sideways)">
+      <table class="r-table overall-table">
+        <thead><tr><th>Place</th><th>Model</th><th>Fidelity</th><th>Readability</th><th>Unsupported</th><th>Average rank</th><th>Ranked 1st</th></tr></thead>
+        <tbody>${res.order.map((p, i) => { const m = modelOfProvider(p), s = res.models[p]; return `<tr>
+          <td><b>${ordinal(i)}</b></td>
+          <td><span class="mname"><span class="mdot" style="background:${m.color}"></span>${m.name}</span></td>
+          <td>${rk(s.fidelity)}</td><td>${rk(s.readability)}</td><td>${rk(s.unsupported)}</td>
+          <td class="${i === 0 ? 'top' : ''}"><b>${rk(s.avg_rank)}</b></td>
+          <td>${s.firsts} of ${n}</td></tr>`; }).join('')}</tbody>
+      </table>
+    </div>
+    <p class="out-foot">${icon('chart')}Based on ${n} complete document–language pair${n === 1 ? '' : 's'}. ${test}</p>`;
+}
+
 function renderResults() {
   if (live.study) return renderResultsLive();
-  const overall = m => Math.round(0.4 * m.fid + 0.4 * m.read + 0.2 * (100 - m.unsup * 5));
-  const ranked = [...models].sort((a, b) => overall(b) - overall(a));
-  const w = ranked[0];
   $('#winner').innerHTML = `
-    <small>Leading so far, across ${models.reduce((a, m) => a + m.runs, 0)} outputs</small>
+    <small>Study progress</small>
     <div class="winner-row">
-      <span class="avatar lg" style="background:${w.color}">${w.short}</span>
-      <div><h2>${w.name}</h2><p>Highest fidelity and lowest unsupported information. Readability slightly lower.</p></div>
-      <b class="winner-score">${overall(w)}<span>/100</span></b>
+      <span class="avatar lg" style="background:var(--green)">${icon('chart')}</span>
+      <div><h2>36 of 60 outputs</h2><p>36 scored · 25 with checklist reviews · 8 test documents. Only study runs (frozen prompt) count.</p></div>
+      <b class="winner-score">60<span>%</span></b>
     </div>`;
+  // Sample ranking (preview only)
+  const sm = (fidelity, readability, unsupported, firsts) => ({ fidelity, readability, unsupported, avg_rank: (fidelity + readability + unsupported) / 3, firsts });
+  renderOverall({
+    blocks: new Array(12).fill(null),
+    models: { anthropic: sm(1.3, 2.4, 1.2, 7), openai: sm(2.0, 1.9, 2.1, 3), gemini: sm(2.7, 1.7, 2.7, 2) },
+    order: ['anthropic', 'openai', 'gemini'],
+    friedman: { chi2: 5.17, df: 2, p: 0.075, n: 12 },
+  });
 
   const crit = [
     { k: 'fid', t: 'Source fidelity & information preservation', n: 'Higher is better', unit: '%', max: 100, low: false },
@@ -900,6 +940,8 @@ function renderResultsLive() {
       <td><span class="mname"><span class="mdot" style="background:${m.color}"></span>${m.name}</span></td>
       <td>${s.outputs}</td>${cell(p, 'fidelity', false, 0, '%')}${cell(p, rk, !readEn, readEn ? 0 : 1, '')}${cell(p, 'unsupported', true, 1, '%')}${cell(p, 'checklist', false, 0, '%')}
       <td>${num(s.latency_s, 1, 's')}</td><td>$${s.cost.toFixed(2)}</td></tr>`; }).join('')}</tbody>`;
+
+  renderOverall(rankStudy(rs));
 
   const sv = surveySummary(surveys);
   $('#surveyMeta').textContent = sv.n ? `${sv.n} response${sv.n === 1 ? '' : 's'} · average on a 1–5 scale` : 'No farmer survey responses yet';

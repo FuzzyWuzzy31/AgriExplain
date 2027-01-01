@@ -164,6 +164,88 @@ export function summarize(rows) {
   }));
 }
 
+/* ---------------- Overall ranking (average rank + Friedman test) ----------------
+ * For every test document × language where all three models have current scores:
+ *   1. rank the models 1–3 on each criterion (1 = best; ties share the average rank):
+ *        fidelity (higher is better), readability (English: Flesch Reading Ease, higher is better;
+ *        Filipino: words per sentence, lower is better), unsupported information rate (lower is better)
+ *   2. a model's rank for that document = the mean of its three criterion ranks
+ * The overall result is each model's mean rank across documents (lower is better).
+ * The Friedman test checks whether the differences could be chance (ranks of step 2 within each document).
+ */
+
+/** Ranks 1..n (1 = best), ties get the average of the ranks they span. */
+export function rankValues(values, lowerIsBetter) {
+  const idx = values.map((v, i) => i).sort((a, b) => (lowerIsBetter ? values[a] - values[b] : values[b] - values[a]));
+  const ranks = new Array(values.length);
+  for (let i = 0; i < idx.length;) {
+    let j = i;
+    while (j + 1 < idx.length && values[idx[j + 1]] === values[idx[i]]) j++;
+    for (let k = i; k <= j; k++) ranks[idx[k]] = (i + j) / 2 + 1;
+    i = j + 1;
+  }
+  return ranks;
+}
+
+/** Readability value used for ranking, and whether lower is better. */
+const rankReadability = r => (r.language === 'en'
+  ? { v: r.score?.details?.readability?.flesch_reading_ease, low: false }
+  : { v: r.score?.details?.readability?.avg_words_per_sentence, low: true });
+
+/**
+ * Friedman test on ranks within blocks (each block: one rank per model).
+ * With 3 models the statistic has 2 degrees of freedom, so p = e^(−χ²/2) exactly (chi-square approximation).
+ */
+export function friedmanTest(blocks) {
+  const n = blocks.length, k = blocks[0]?.length ?? 0;
+  if (n < 2 || k < 2) return null;
+  const sums = Array.from({ length: k }, (_, j) => blocks.reduce((a, b) => a + b[j], 0));
+  let chi2 = (12 / (n * k * (k + 1))) * sums.reduce((a, r) => a + r * r, 0) - 3 * n * (k + 1);
+  // Tie correction
+  let ties = 0;
+  for (const b of blocks) {
+    const counts = {};
+    for (const r of b) counts[r] = (counts[r] || 0) + 1;
+    for (const t of Object.values(counts)) ties += t ** 3 - t;
+  }
+  const c = 1 - ties / (n * k * (k * k - 1));
+  chi2 = c > 0 ? chi2 / c : 0;
+  const df = k - 1;
+  const p = df === 2 ? Math.exp(-chi2 / 2) : null;
+  return { chi2: Math.max(0, chi2), df, p, n };
+}
+
+/** Average-rank result for a set of rows (see above). */
+export function rankStudy(rows) {
+  const groups = {};
+  for (const r of rows) (groups[`${r.code}|${r.language}`] ||= []).push(r);
+  const blocks = [];
+  for (const rs of Object.values(groups)) {
+    const ordered = PROVIDERS.map(p => rs.find(x => x.provider === p));
+    const complete = ordered.every(r => r?.output && fresh(r.score)
+      && r.score.fidelity != null && rankReadability(r).v != null && r.score.unsupported_rate != null);
+    if (!complete) continue;
+    const rf = rankValues(ordered.map(r => Number(r.score.fidelity)), false);
+    const rr = rankValues(ordered.map(r => Number(rankReadability(r).v)), rankReadability(ordered[0]).low);
+    const ru = rankValues(ordered.map(r => Number(r.score.unsupported_rate)), true);
+    const avg = PROVIDERS.map((_, i) => (rf[i] + rr[i] + ru[i]) / 3);
+    const inDoc = rankValues(avg, true);
+    blocks.push({
+      code: ordered[0].code, language: ordered[0].language,
+      ranks: Object.fromEntries(PROVIDERS.map((p, i) => [p, { fidelity: rf[i], readability: rr[i], unsupported: ru[i], avg: avg[i], rank: inDoc[i] }])),
+    });
+  }
+  const models = Object.fromEntries(PROVIDERS.map(p => [p, {
+    avg_rank: mean(blocks.map(b => b.ranks[p].avg)),
+    fidelity: mean(blocks.map(b => b.ranks[p].fidelity)),
+    readability: mean(blocks.map(b => b.ranks[p].readability)),
+    unsupported: mean(blocks.map(b => b.ranks[p].unsupported)),
+    firsts: blocks.filter(b => b.ranks[p].rank === 1).length,
+  }]));
+  const order = blocks.length ? [...PROVIDERS].sort((a, b) => models[a].avg_rank - models[b].avg_rank) : [];
+  return { blocks, models, order, friedman: friedmanTest(blocks.map(b => PROVIDERS.map(p => b.ranks[p].rank))) };
+}
+
 /** Pearson correlation of paired values (null if fewer than 3 pairs). */
 export function pearson(pairs) {
   const v = pairs.filter(([a, b]) => a != null && b != null).map(([a, b]) => [Number(a), Number(b)]);
@@ -206,16 +288,21 @@ export function outputsCsv(rows) {
     'fidelity_pct', 'facts_found', 'facts_total', 'missing_facts', 'extra_numbers',
     'flesch_reading_ease', 'flesch_kincaid_grade', 'avg_words_per_sentence', 'avg_letters_per_word', 'long_word_pct',
     'sentences', 'flagged_sentences', 'unsupported_rate_pct', 'judges', 'judge_agreement_pct', 'scoring_version',
-    'reviewers', 'checklist_pass_pct', 'checklist_fidelity_pct', 'checklist_readability_pct', 'checklist_unsupported_pct'];
+    'reviewers', 'checklist_pass_pct', 'checklist_fidelity_pct', 'checklist_readability_pct', 'checklist_unsupported_pct',
+    'rank_fidelity', 'rank_readability', 'rank_unsupported', 'avg_rank', 'rank_in_document'];
+  const rankOf = {};
+  for (const b of rankStudy(rows).blocks) for (const p of PROVIDERS) rankOf[`${b.code}|${b.language}|${p}`] = b.ranks[p];
   const lines = rows.filter(r => r.output).map(r => {
     const o = r.output, s = r.score, d = s?.details ?? {}, f = d.fidelity ?? {}, rd = d.readability ?? {};
+    const rk = rankOf[`${r.code}|${r.language}|${r.provider}`] ?? {};
     return [r.code, r.title, r.topic, r.type, r.words, r.language, PROVIDER_NAME[r.provider], o.model_name, o.prompts?.version,
       r.runs, o.created_at, (o.latency_ms ?? 0) / 1000, o.input_tokens, o.output_tokens, Number(o.cost_usd ?? 0),
       s?.fidelity, f.found?.length, f.total, (f.missing ?? []).join('; '), (f.extra_numbers ?? []).join('; '),
       rd.flesch_reading_ease, rd.flesch_kincaid_grade, rd.avg_words_per_sentence, rd.avg_letters_per_word, rd.long_word_pct,
       s?.sentence_count, (s?.flagged_sentences ?? []).length, s?.unsupported_rate,
       (d.judges ?? []).filter(j => j.status !== 'error').map(j => j.model).join('; '), d.judge_agreement_pct, s?.method_version,
-      r.reviews.length, outputPass(r), outputPass(r, 'f'), outputPass(r, 'r'), outputPass(r, 'u')];
+      r.reviews.length, outputPass(r), outputPass(r, 'f'), outputPass(r, 'r'), outputPass(r, 'u'),
+      rk.fidelity, rk.readability, rk.unsupported, rk.avg, rk.rank];
   });
   return toCsv(header, lines);
 }

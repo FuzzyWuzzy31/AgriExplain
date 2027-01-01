@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14532d">
+<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>AgriExplain</title>
-<meta name="claude:search" content="A mobile-first app mock-up for AgriExplain, the farmer side of a tool that turns photographed or uploaded farm guides into simple explanations in English or Filipino. Screens cover a welcome page, scanning a document, checking the extracted text, reading the simplified explanation with a short feedback survey, history, saved items and profile. Forest green interface with a bottom tab bar, like a native phone app; links to a separate researcher dashboard.">
+<meta name="claude:search" content="A mobile-first app mock-up for AgriExplain, the farmer side of a tool that turns photographed or uploaded farm guides into simple explanations in English or Filipino. Screens cover a welcome page, scanning a document, checking the extracted text, reading the simplified explanation with a short feedback survey, history, saved items and profile. Clean, minimal interface with a bottom tab bar on phones and a sidebar on desktop; links to a separate researcher dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -21,19 +22,12 @@
       <span class="logo xl"><svg><use href="#i-leaf"/></svg></span>
       <h1>AgriExplain</h1>
       <p>Understand farm guides in simple words, in English or Filipino.</p>
+      <ul class="welcome-points">
+        <li><svg><use href="#i-camera"/></svg>Scan a printed guide, or upload an image or PDF</li>
+        <li><svg><use href="#i-text"/></svg>Check the words we read from the page</li>
+        <li><svg><use href="#i-sparkle"/></svg>Get a short, plain explanation you can listen to</li>
+      </ul>
     </div>
-    <svg class="welcome-art" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <circle cx="80" cy="56" r="28" fill="#f5c451"/>
-      <path d="M0 120 C80 92 150 100 210 112 S320 92 360 104 V170 H0Z" fill="#1d6b3f"/>
-      <path d="M0 140 C90 120 180 130 260 134 S340 124 360 128 V170 H0Z" fill="#2f8a50"/>
-      <g stroke="#9fd67a" stroke-width="2.2" stroke-linecap="round" fill="none">
-        <path d="M150 160 q-2-14 -8-22M150 160 q2-16 8-24M150 160 v-26"/>
-        <path d="M190 162 q-2-14 -8-22M190 162 q2-16 8-24M190 162 v-26"/>
-        <path d="M230 160 q-2-14 -8-22M230 160 q2-16 8-24M230 160 v-26"/>
-        <path d="M270 162 q-2-14 -8-22M270 162 q2-16 8-24M270 162 v-26"/>
-        <path d="M310 160 q-2-14 -8-22M310 160 q2-16 8-24M310 160 v-26"/>
-      </g>
-    </svg>
     <div class="welcome-card">
       <p class="field-label">Explain my documents in</p>
       <div class="seg" role="group" aria-label="Explanation language" id="welcomeLang">
@@ -121,24 +115,9 @@
           <button data-lang="fil">Filipino</button>
         </div>
       </div>
-      <svg class="hero-art" viewBox="0 0 360 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <circle cx="290" cy="46" r="24" fill="#f5c451"/>
-        <path d="M0 110 C70 82 140 92 200 104 S310 86 360 96 V150 H0Z" fill="#1d6b3f"/>
-        <path d="M0 126 C90 108 170 118 250 122 S330 112 360 116 V150 H0Z" fill="#2f8a50"/>
-        <g stroke="#9fd67a" stroke-width="2.2" stroke-linecap="round" fill="none">
-          <path d="M30 140 q-2-14 -8-22M30 140 q2-16 8-24M30 140 v-26"/>
-          <path d="M70 142 q-2-14 -8-22M70 142 q2-16 8-24M70 142 v-26"/>
-          <path d="M110 144 q-2-14 -8-22M110 144 q2-16 8-24M110 144 v-26"/>
-          <path d="M150 143 q-2-14 -8-22M150 143 q2-16 8-24M150 143 v-26"/>
-          <path d="M190 144 q-2-14 -8-22M190 144 q2-16 8-24M190 144 v-26"/>
-        </g>
-        <g transform="translate(232 62) rotate(6)">
-          <rect width="78" height="96" rx="6" fill="#fbfaf5"/>
-          <rect x="10" y="12" width="44" height="7" rx="3" fill="#14532d"/>
-          <g fill="#cfd8cf"><rect x="10" y="28" width="58" height="5" rx="2.5"/><rect x="10" y="38" width="52" height="5" rx="2.5"/><rect x="10" y="48" width="58" height="5" rx="2.5"/><rect x="10" y="58" width="40" height="5" rx="2.5"/></g>
-          <rect x="10" y="72" width="30" height="14" rx="4" fill="#f5c451"/>
-        </g>
-      </svg>
+      <div class="hero-actions">
+        <a class="btn hero-cta" href="#scan"><svg><use href="#i-camera"/></svg>Scan a document</a>
+      </div>
     </div>
 
     <div class="pad">
@@ -151,8 +130,6 @@
         <span><b>You're using AgriExplain as a guest.</b> Create a free account to keep your history.</span>
         <svg class="chev"><use href="#i-chev"/></svg>
       </a>
-      <a class="btn primary block lg" href="#scan"><svg><use href="#i-camera"/></svg>Scan a document</a>
-
       <div class="quick">
         <a class="quick-item" href="#scan"><span class="qi-icon"><svg><use href="#i-camera"/></svg></span><b>Take photo</b><small>Printed page</small></a>
         <label class="quick-item"><input type="file" accept="image/*" data-kind="image_upload" hidden><span class="qi-icon"><svg><use href="#i-image"/></svg></span><b>Upload image</b><small>From gallery</small></label>
@@ -613,7 +590,7 @@
       </div>
       <div class="help-item privacy">
         <h2><svg><use href="#i-sparkle"/></svg>Making the explanation</h2>
-        <p>Only the text is sent through our server to Google's Gemini AI to write the simple explanation. Please don't scan documents with personal details like names, addresses or ID numbers.</p>
+        <p>Only the text is sent through our server to an AI model (OpenAI's ChatGPT) to write the simple explanation. Please don't scan documents with personal details like names, addresses or ID numbers.</p>
       </div>
       <div class="help-item privacy">
         <h2><svg><use href="#i-user"/></svg>With an account</h2>
@@ -632,6 +609,7 @@
 
   <!-- ============ BOTTOM NAV ============ -->
   <nav class="tabbar" aria-label="Main">
+    <a class="tab-brand" href="#home"><span class="logo"><svg><use href="#i-leaf"/></svg></span><b>AgriExplain</b></a>
     <a href="#home" data-tab="home"><svg><use href="#i-home"/></svg><span>Home</span></a>
     <a href="#history" data-tab="history"><svg><use href="#i-clock"/></svg><span>History</span></a>
     <a href="#scan" data-tab="scan" class="tab-scan"><span class="scan-fab"><svg><use href="#i-scan"/></svg></span><span>Scan</span></a>

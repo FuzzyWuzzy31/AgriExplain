@@ -1,4 +1,4 @@
-/* AgriExplain — Farmer Dashboard (UI preview, sample data, Gemini behind the scenes) */
+/* AgriExplain — Farmer Dashboard (one AI model behind the scenes: ChatGPT by default, set by FARMER_PROVIDER) */
 import '../styles/base.css';
 import { injectIcons } from '../shared/icons.js';
 import { $, $$, icon, toast, esc } from '../shared/ui.js';
@@ -499,7 +499,7 @@ document.addEventListener('change', e => {
   handleFile(files[0], input.dataset.kind);
 });
 
-// "Explain this": save the corrections, then ask Gemini (through the Edge Function)
+// "Explain this": save the corrections, then ask the farmer model (through the Edge Function)
 $('#explainBtn').addEventListener('click', async () => {
   const text = $('#ocrText').value.trim();
   if (wordCount(text) < 3) { toast('There is no text to explain yet.'); return; }

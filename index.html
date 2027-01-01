@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0c0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f8ee">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>AgriExplain</title>
 <meta name="claude:search" content="A mobile-first app mock-up for AgriExplain, the farmer side of a tool that turns photographed or uploaded farm guides into simple explanations in English or Filipino. Screens cover a welcome page, scanning a document, checking the extracted text, reading the simplified explanation with a short feedback survey, history, saved items and profile. Clean, minimal interface with a bottom tab bar on phones and a sidebar on desktop; links to a separate researcher dashboard.">
@@ -28,6 +27,18 @@
         <li><svg><use href="#i-sparkle"/></svg>Get a short, plain explanation you can listen to</li>
       </ul>
     </div>
+    <div class="land welcome-land" aria-hidden="true"><svg viewBox="0 140 800 200" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="wH1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7ebc9"/><stop offset="1" stop-color="#c3e0b1"/></linearGradient>
+        <linearGradient id="wH2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8d48f"/><stop offset="1" stop-color="#86c070"/></linearGradient>
+        <linearGradient id="wH3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fa55a"/><stop offset="1" stop-color="#2f7a43"/></linearGradient>
+        <clipPath id="wField"><path d="M0 252C190 232 480 234 800 246V340H0Z"/></clipPath>
+      </defs>
+      <path d="M0 196C120 160 250 168 380 182S640 150 800 168V340H0Z" fill="url(#wH1)"/>
+      <path d="M0 226C150 196 300 210 460 220S700 196 800 208V340H0Z" fill="url(#wH2)"/>
+      <path d="M0 252C190 232 480 234 800 246V340H0Z" fill="url(#wH3)"/>
+      <path clip-path="url(#wField)" d="M-1200 340L400 236M-1110 340L400 236M-1020 340L400 236M-930 340L400 236M-840 340L400 236M-750 340L400 236M-660 340L400 236M-570 340L400 236M-480 340L400 236M-390 340L400 236M-300 340L400 236M-210 340L400 236M-120 340L400 236M-30 340L400 236M60 340L400 236M150 340L400 236M240 340L400 236M330 340L400 236M420 340L400 236M510 340L400 236M600 340L400 236M690 340L400 236M780 340L400 236M870 340L400 236M960 340L400 236M1050 340L400 236M1140 340L400 236M1230 340L400 236M1320 340L400 236M1410 340L400 236M1500 340L400 236M1590 340L400 236M1680 340L400 236M1770 340L400 236M1860 340L400 236M1950 340L400 236" stroke="#ffffff" stroke-opacity=".16" stroke-width="2" fill="none"/>
+    </svg></div>
     <div class="welcome-card">
       <p class="field-label">Explain my documents in</p>
       <div class="seg" role="group" aria-label="Explanation language" id="welcomeLang">
@@ -107,7 +118,7 @@
 
     <div class="hero">
       <div class="hero-copy">
-        <p class="hero-hi">Magandang araw<span id="helloName"></span>!</p>
+        <p class="hero-hi"><svg><use href="#i-sun"/></svg><span>Magandang araw<span id="helloName"></span>!</span></p>
         <h1>Farm guides, explained simply.</h1>
         <p class="hero-sub">Take a photo of a printed guide, or upload an image or PDF. We'll explain it in plain English or Filipino.</p>
         <div class="lang-toggle" role="group" aria-label="Explanation language">
@@ -116,8 +127,20 @@
         </div>
       </div>
       <div class="hero-actions">
-        <a class="btn hero-cta" href="#scan"><svg><use href="#i-camera"/></svg>Scan a document</a>
+        <a class="btn primary hero-cta" href="#scan"><svg><use href="#i-camera"/></svg>Scan a document</a>
       </div>
+      <div class="land hero-land" aria-hidden="true"><svg viewBox="0 140 800 200" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="hH1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7ebc9"/><stop offset="1" stop-color="#c3e0b1"/></linearGradient>
+        <linearGradient id="hH2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8d48f"/><stop offset="1" stop-color="#86c070"/></linearGradient>
+        <linearGradient id="hH3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fa55a"/><stop offset="1" stop-color="#2f7a43"/></linearGradient>
+        <clipPath id="hField"><path d="M0 252C190 232 480 234 800 246V340H0Z"/></clipPath>
+      </defs>
+      <path d="M0 196C120 160 250 168 380 182S640 150 800 168V340H0Z" fill="url(#hH1)"/>
+      <path d="M0 226C150 196 300 210 460 220S700 196 800 208V340H0Z" fill="url(#hH2)"/>
+      <path d="M0 252C190 232 480 234 800 246V340H0Z" fill="url(#hH3)"/>
+      <path clip-path="url(#hField)" d="M-1200 340L400 236M-1110 340L400 236M-1020 340L400 236M-930 340L400 236M-840 340L400 236M-750 340L400 236M-660 340L400 236M-570 340L400 236M-480 340L400 236M-390 340L400 236M-300 340L400 236M-210 340L400 236M-120 340L400 236M-30 340L400 236M60 340L400 236M150 340L400 236M240 340L400 236M330 340L400 236M420 340L400 236M510 340L400 236M600 340L400 236M690 340L400 236M780 340L400 236M870 340L400 236M960 340L400 236M1050 340L400 236M1140 340L400 236M1230 340L400 236M1320 340L400 236M1410 340L400 236M1500 340L400 236M1590 340L400 236M1680 340L400 236M1770 340L400 236M1860 340L400 236M1950 340L400 236" stroke="#ffffff" stroke-opacity=".16" stroke-width="2" fill="none"/>
+    </svg></div>
     </div>
 
     <div class="pad">
@@ -131,9 +154,9 @@
         <svg class="chev"><use href="#i-chev"/></svg>
       </a>
       <div class="quick">
-        <a class="quick-item" href="#scan"><span class="qi-icon"><svg><use href="#i-camera"/></svg></span><b>Take photo</b><small>Printed page</small></a>
-        <label class="quick-item"><input type="file" accept="image/*" data-kind="image_upload" hidden><span class="qi-icon"><svg><use href="#i-image"/></svg></span><b>Upload image</b><small>From gallery</small></label>
-        <label class="quick-item"><input type="file" accept="application/pdf" data-kind="pdf_upload" hidden><span class="qi-icon"><svg><use href="#i-pdf"/></svg></span><b>Upload PDF</b><small>Manuals too</small></label>
+        <a class="quick-item" href="#scan"><span class="qi-icon"><svg><use href="#i-camera"/></svg></span><b>Take photo</b><small>Printed page</small><svg class="qi-mark"><use href="#i-camera"/></svg></a>
+        <label class="quick-item"><input type="file" accept="image/*" data-kind="image_upload" hidden><span class="qi-icon sky"><svg><use href="#i-image"/></svg></span><b>Upload image</b><small>From gallery</small><svg class="qi-mark"><use href="#i-image"/></svg></label>
+        <label class="quick-item"><input type="file" accept="application/pdf" data-kind="pdf_upload" hidden><span class="qi-icon amber"><svg><use href="#i-pdf"/></svg></span><b>Upload PDF</b><small>Manuals too</small><svg class="qi-mark"><use href="#i-pdf"/></svg></label>
       </div>
 
       <h2 class="sec-title">How it works</h2>
@@ -612,7 +635,7 @@
     <a class="tab-brand" href="#home"><span class="logo"><svg><use href="#i-leaf"/></svg></span><b>AgriExplain</b></a>
     <a href="#home" data-tab="home"><svg><use href="#i-home"/></svg><span>Home</span></a>
     <a href="#history" data-tab="history"><svg><use href="#i-clock"/></svg><span>History</span></a>
-    <a href="#scan" data-tab="scan" class="tab-scan"><span class="scan-fab"><svg><use href="#i-scan"/></svg></span><span>Scan</span></a>
+    <a href="#scan" data-tab="scan" class="tab-scan"><span class="scan-fab"><svg><use href="#i-scan"/></svg></span><span class="tab-label">Scan</span></a>
     <a href="#saved" data-tab="saved"><svg><use href="#i-bookmark"/></svg><span>Saved</span></a>
     <a href="#profile" data-tab="profile"><svg><use href="#i-user"/></svg><span>Profile</span></a>
   </nav>

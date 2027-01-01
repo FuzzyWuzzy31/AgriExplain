@@ -2,6 +2,7 @@
 const s = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 const icons = {
   leaf: `<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15Z" ${s}/><path d="M5 19c3-4 6-7 10-9" ${s}/>`,
+  sun: `<circle cx="12" cy="12" r="4" ${s}/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" ${s}/>`,
   home: `<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9Z" ${s}/>`,
   camera: `<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" ${s}/><circle cx="12" cy="13.5" r="3.5" ${s}/>`,
   image: `<rect x="3" y="4" width="18" height="16" rx="2" ${s}/><circle cx="9" cy="9.5" r="1.8" fill="currentColor"/><path d="m4 18 5-5 4 4 3-3 4 4" ${s}/>`,

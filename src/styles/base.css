@@ -745,3 +745,152 @@ textarea:focus,input[type=search]:focus,input[type=text]:focus,input[type=email]
   .welcome-points{display:grid}
   .welcome-card{flex:0 0 min(520px,46%);margin:0;border-radius:0;align-content:center;padding:48px 64px;border-left:1px solid var(--line)}
 }
+
+/* =====================================================================
+   Farmer app: warm, sunny and light (always light: easier to read
+   outdoors). The researcher page (body.r) keeps its own neutral look.
+   ===================================================================== */
+body:not(.r){--bg:#fbfaf6;--sunk:#f4f3ee;--line:#e9e6dd;--line-strong:#dcd8cc}
+
+/* Landscape art: sun glow, layered hills, field rows */
+.land{display:block;width:100%;pointer-events:none}
+
+/* Home header */
+.hero{background:linear-gradient(165deg,#eef7e6 0%,#f8f7e8 55%,#fdf0d5 100%);color:var(--ink);border:1px solid #e1ebd6;box-shadow:var(--shadow)}
+.hero::after{display:none}
+.hero-hi{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 11px 4px 8px;border-radius:999px;
+  background:rgb(255 255 255/.75);border:1px solid #f0e0b4;color:#8a5a00;font-weight:600;font-size:13px}
+.hero-hi svg{width:16px;height:16px;color:#d99a0b}
+.hero h1{color:#123d24;margin-top:12px}
+.hero-sub{color:#4a5a4f}
+.lang-toggle{background:rgb(255 255 255/.8);border:1px solid #dde7d3}
+.lang-toggle button{color:#4a5a4f}
+.lang-toggle button.on{background:var(--green);color:#fff}
+.hero-actions{position:relative;z-index:1}
+.hero .hero-cta{background:var(--green);color:#fff}
+.hero .hero-cta:hover{background:#166534}
+.hero-land{height:118px;margin-top:-22px}
+
+/* Welcome */
+.welcome{background:linear-gradient(180deg,#eef7e6 0%,#f8f7e8 60%,#fcf1d8 100%);color:var(--ink)}
+.welcome-top{padding-bottom:0}
+.welcome-top .logo{background:var(--green);color:#fff;box-shadow:0 6px 16px rgb(20 83 45/.2)}
+.welcome-top h1{color:#123d24}
+.welcome-top p{color:#4a5a4f}
+.welcome-points li{color:#2d3b31}
+.welcome-points svg{background:#fff;border-color:#e1ebd6;color:var(--green-ink)}
+.welcome-land{height:130px;margin-top:6px}
+.welcome-card{margin-top:-22px;position:relative;box-shadow:0 -8px 24px rgb(20 60 30/.08)}
+
+/* A little colour: each kind of file has its own tint */
+.qi-icon.sky,.item-icon{background:#e6f1fa;color:#1f6fa8}
+.qi-icon.amber,.item-icon.pdf{background:#fdf0d6;color:#b45309}
+.steps li>span{background:var(--green);color:#fff}
+.help-card{background:#fdf5e1;border:1px solid #f1e2b6}
+.help-card a>svg{color:#c38411}
+.help-card b{color:#7a4f00}
+.guest-banner>svg:first-child{color:var(--green-ink)}
+.tips{background:#f3f8ee;border-color:#e1ebd6;box-shadow:none}
+
+@media(min-width:960px){
+  .hero{grid-template-rows:auto auto;padding:44px 48px 0;overflow:hidden}
+  .hero-copy{grid-column:1}
+  .hero-actions{grid-column:2;align-self:end;padding-bottom:8px}
+  .hero-land{grid-column:1/-1;width:calc(100% + 96px);height:150px;margin:-16px -48px 0}
+  .welcome{position:relative}
+  .welcome-top{position:relative;z-index:1;padding:64px 72px 220px}
+  .welcome .welcome-land{position:absolute;left:0;bottom:0;width:calc(100% - min(520px,46%));height:240px;margin:0}
+  .welcome-card{background:var(--card);box-shadow:none;margin:0}
+}
+
+/* Landscape: hills stretch to any width; the sun is drawn separately so it never gets cropped */
+.land{position:relative}
+.land svg{position:relative;display:block;width:100%;height:100%}
+.land::before{content:"";position:absolute;right:14%;bottom:38%;width:170px;aspect-ratio:1;translate:50% 0;border-radius:50%;
+  background:radial-gradient(circle,#ffe08a 0 17%,rgb(255 214 102/.55) 30%,rgb(255 214 102/.18) 48%,transparent 70%)}
+.hero-land{height:120px}
+.welcome-land{height:140px}
+.welcome{overflow-x:clip}
+.welcome-top{position:relative;z-index:1}
+.welcome-land::before{width:130px;bottom:48%}
+@media(min-width:960px){
+  .hero-land{height:170px}
+  .hero-land::before{width:230px;bottom:32%}
+  .welcome-land{height:300px}
+  .welcome-land::before{width:280px;bottom:42%}
+}
+
+/* Farmer page background: a soft sage-to-cream wash instead of flat white. Cards stay white. */
+body:not(.r){--bg:#f3f6ee;--sunk:#edf1e6;
+  min-height:100dvh;background:linear-gradient(180deg,#eaf2e3 0%,#f2f5ea 40%,#f7f4e8 100%)}
+body:not(.r) .app{background:transparent}
+body:not(.r) .topbar{background:color-mix(in srgb,#eef4e8 85%,transparent)}
+@media(min-width:960px){
+  body:not(.r) .topbar{background:none}
+  body:not(.r) .tabbar{background:rgb(255 255 255/.55);backdrop-filter:blur(10px);border-right-color:#e1e8d8}
+  .welcome-card{background:rgb(255 255 255/.55);backdrop-filter:blur(6px)}
+}
+
+/* =====================================================================
+   Farmer: crafted cards and a floating navigation bar
+   ===================================================================== */
+/* Warm ivory cards with sage-tinted edges instead of flat white on grey */
+body:not(.r){--card:#fffefb;--line:#e3e9da;--line-strong:#d3dcc7;
+  --shadow:0 1px 2px rgb(38 64 30/.05),0 4px 12px -6px rgb(38 64 30/.08)}
+
+/* Quick actions: tinted to match their icon, white icon tile, faded watermark */
+.quick-item{position:relative;overflow:hidden;isolation:isolate;border-color:#dce8d2;
+  background:linear-gradient(155deg,#eef7e8 0%,#fbfdf8 62%);transition:transform .15s,box-shadow .15s,border-color .15s}
+.quick-item:has(.sky){border-color:#d9e6f1;background:linear-gradient(155deg,#eaf3fb 0%,#fbfdff 62%)}
+.quick-item:has(.amber){border-color:#efe2c6;background:linear-gradient(155deg,#fdf3e2 0%,#fffdf8 62%)}
+.quick-item:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgb(38 64 30/.3)}
+.quick-item .qi-icon{background:#fff;color:var(--green-ink);box-shadow:0 1px 2px rgb(0 0 0/.06),0 0 0 1px rgb(0 0 0/.03)}
+.quick-item .qi-icon.sky{background:#fff;color:#1f6fa8}
+.quick-item .qi-icon.amber{background:#fff;color:#b45309}
+.qi-mark{position:absolute;right:-16px;bottom:-18px;width:78px;height:78px;z-index:-1;color:var(--green-ink);opacity:.07;stroke-width:1.5}
+.quick-item:has(.sky) .qi-mark{color:#1f6fa8}
+.quick-item:has(.amber) .qi-mark{color:#b45309}
+
+/* How it works: a connected step line, not another boxed list */
+.steps{background:none;border:0;box-shadow:none;border-radius:0;gap:0;overflow:visible}
+.steps li{padding:0 0 18px;gap:14px;align-items:flex-start}
+.steps li+li{border-top:0}
+.steps li>span{position:relative;z-index:1;width:32px;height:32px;background:#fff;color:var(--green-ink);
+  border:1.5px solid var(--green-ink);box-shadow:0 0 0 4px #eef5e8}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:15.5px;top:34px;bottom:2px;width:1.5px;
+  background:linear-gradient(var(--green-line),#d9e7cf)}
+.steps li:first-child>span{background:var(--green);color:#fff;border-color:var(--green)}
+.steps li>div{padding-top:4px}
+.steps b{font-size:15.5px}
+
+/* Guest note: a gentle tinted strip with an icon tile */
+.guest-banner{background:linear-gradient(90deg,#eef6e9,#fffefb 70%);border-color:#dce8d2}
+.guest-banner>svg:first-child{width:36px;height:36px;padding:8px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px #dce8d2;flex:none}
+
+/* Floating glass navigation bar (phones and tablets) */
+@media(max-width:959px){
+  .app{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  .tabbar{bottom:calc(10px + env(safe-area-inset-bottom));width:min(100% - 24px,416px);padding:6px;gap:2px;align-items:center;
+    border:1px solid rgb(255 255 255/.7);border-radius:22px;background:rgb(255 255 255/.82);backdrop-filter:saturate(1.5) blur(16px);
+    box-shadow:0 12px 32px -12px rgb(30 60 30/.35),0 2px 6px rgb(0 0 0/.05),inset 0 0 0 1px rgb(20 83 45/.05)}
+  .tabbar a{min-height:54px;border-radius:16px;gap:2px;font-size:11.5px;color:#6b756c;transition:background .15s,color .15s}
+  .tabbar a svg{width:22px;height:22px}
+  .tabbar a.on{background:var(--green-soft);color:var(--green-ink)}
+  .tabbar a.on:not(.tab-scan) svg{background:none;padding:0;margin:0;width:22px}
+  .tab-scan .tab-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .tabbar a.tab-scan,.tabbar a.tab-scan.on{background:none}
+  .scan-fab{width:52px;height:52px;margin:0;border:0;border-radius:17px;
+    background:linear-gradient(160deg,#1d6b3f,var(--green));box-shadow:0 6px 14px -4px rgb(20 83 45/.5),inset 0 1px 0 rgb(255 255 255/.15)}
+  .tab-scan.on .scan-fab{background:linear-gradient(160deg,#175c35,var(--green-deep))}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media(min-width:520px) and (max-width:959px){.tabbar{width:min(100% - 24px,616px)}}
+
+/* Desktop: step line becomes three connected columns */
+@media(min-width:960px){
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+  .steps li{flex-direction:column;padding:0}
+  .steps li+li{border-left:0}
+  .steps li:not(:last-child)::before{left:46px;right:-14px;top:16px;bottom:auto;width:auto;height:1.5px;background:linear-gradient(90deg,var(--green-line),#d9e7cf)}
+  .steps li>div{padding-top:0}
+}

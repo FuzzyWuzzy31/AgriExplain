@@ -22,7 +22,7 @@ const pct = (a, b) => Math.round((a / b) * 100);
 /* ---------- Sample data ---------- */
 const models = [
   { id: 'chatgpt', name: 'ChatGPT', short: 'C', color: 'var(--m1)', fid: 91, read: 84, unsup: 4.2, pass: 86, runs: 13, time: 3.4, tokens: 412, cost: 0.0041 },
-  { id: 'gemini',  name: 'Gemini',  short: 'G', color: 'var(--m2)', fid: 88, read: 87, unsup: 6.8, pass: 79, runs: 12, time: 2.6, tokens: 388, cost: 0 },
+  { id: 'gemini',  name: 'Gemini',  short: 'G', color: 'var(--m2)', fid: 88, read: 87, unsup: 6.8, pass: 79, runs: 12, time: 2.6, tokens: 388, cost: 0.0061 },
   { id: 'claude',  name: 'Claude',  short: 'A', color: 'var(--m3)', fid: 94, read: 82, unsup: 1.3, pass: 92, runs: 11, time: 3.9, tokens: 436, cost: 0.0052 },
 ];
 const TOTAL_RUNS = 8 * 2; // 8 documents × 2 languages, per model
@@ -134,9 +134,9 @@ function renderOverview() {
   ].map(([ic, v, l, s]) => `<div class="kpi"><span class="kpi-icon">${icon(ic)}</span><b>${v}</b><span>${l}</span><small>${s}</small></div>`).join('');
 
   const credits = [
-    ['OpenAI · ChatGPT', 'Prepaid credit', 3.42, 10, '$'],
-    ['Anthropic · Claude', 'Prepaid credit', 2.88, 10, '$'],
-    ['Google · Gemini', 'Free tier, requests today', 37, 250, ''],
+    ['OpenAI · ChatGPT', 'Prepaid credit', 0.36, 5, '$'],
+    ['Anthropic · Claude', 'Prepaid credit', 1.14, 5, '$'],
+    ['Google · Gemini', 'Prepaid credit', 0.41, 5, '$'],
   ];
   $('#credits').innerHTML = credits.map(([name, kind, used, lim, cur]) => {
     const p = pct(used, lim);
@@ -146,7 +146,7 @@ function renderOverview() {
       <div class="bar"><i style="width:${p}%;background:${p > 80 ? 'var(--warn)' : 'var(--green)'}"></i></div>
       <small>${kind} · ${100 - p}% left</small>
     </div>`;
-  }).join('') + `<p class="fine">Gemini's daily limit depends on the free tier at the time of the study; set it in the configuration.</p>`;
+  }).join('') + `<p class="fine">Each model has its own $5 budget. Runs stop at 95% so a budget is never overspent.</p>`;
 
   $('#runProgress').innerHTML = models.map(m => `
     <div class="bar-row wide"><span class="mname"><span class="mdot" style="background:${m.color}"></span>${m.name}</span>
@@ -666,8 +666,21 @@ function renderChecklist() {
     return;
   }
   state.answers[o.id] ??= { ...(saved?.answers || {}) };
-  $('#checkItems').innerHTML = (saved ? `<p class="out-foot">${icon('check')}You reviewed this output on ${new Date(saved.created_at).toLocaleDateString('en-PH', { dateStyle: 'medium' })}. Changes update your review.</p>` : '') + checkItemsHtml(state.answers[o.id]);
+  $('#checkItems').innerHTML = langWarnHtml() + (saved ? `<p class="out-foot">${icon('check')}You reviewed this output on ${new Date(saved.created_at).toLocaleDateString('en-PH', { dateStyle: 'medium' })}. Changes update your review.</p>` : '') + checkItemsHtml(state.answers[o.id]);
   if (document.activeElement !== $('#checkNotes')) $('#checkNotes').value = saved?.notes ?? '';
+}
+
+/** The signed-in researcher's review language ('en' | 'fil'), or null if none is assigned. */
+function myReviewLanguage() {
+  return live.study?.team?.find(t => t.is_me)?.review_language ?? null;
+}
+const LANG_NAME = { en: 'English', fil: 'Filipino' };
+
+/** Warning shown when a reviewer opens a checklist in a language that is not theirs. */
+function langWarnHtml() {
+  const mine = myReviewLanguage();
+  if (!mine || mine === state.lang) return '';
+  return `<p class="lang-warn" role="alert">${icon('flag')}<span>You review <b>${LANG_NAME[mine]}</b> outputs, but this is the <b>${LANG_NAME[state.lang]}</b> output. Switch the language on the Run comparison screen before reviewing.</span></p>`;
 }
 
 /** Key for the answers of the output being reviewed (explanation id live, model id in preview). */
@@ -746,6 +759,7 @@ async function refreshStudy() {
     live.studyError = err.message || 'Could not load the study data.';
   }
   renderOverview(); renderDocs(); renderResults();
+  if (live.on) renderChecklist(); // shows the language warning once the team list is in
 }
 let studyTimer;
 const refreshStudySoon = () => { clearTimeout(studyTimer); studyTimer = setTimeout(refreshStudy, 800); };
@@ -954,7 +968,7 @@ function exportCsv(kind) {
     downloadCsv(`agriexplain-outputs-${date}.csv`, outputsCsv(live.study.rows));
   } else {
     if (!live.study.rows.some(r => r.reviews.length)) { toast('No checklist reviews to export yet.'); return; }
-    downloadCsv(`agriexplain-checklists-${date}.csv`, checklistCsv(live.study.rows));
+    downloadCsv(`agriexplain-checklists-${date}.csv`, checklistCsv(live.study.rows, live.study.team));
   }
 }
 $('#exportOutputs').addEventListener('click', () => exportCsv('outputs'));
@@ -1051,6 +1065,9 @@ $('#checklistForm').addEventListener('submit', async e => {
     window.scrollTo(0, 0);
   };
   if (!live.on) { toast('Review submitted (preview). Next output loaded.'); $('#checkNotes').value = ''; next(); return; }
+  const mine = myReviewLanguage();
+  if (mine && mine !== state.lang
+    && !confirm(`You are assigned to review ${LANG_NAME[mine]} outputs, but this is the ${LANG_NAME[state.lang]} output. Save this review anyway?`)) return;
   const btn = $('button[type="submit"]', e.target);
   btn.disabled = true;
   try {

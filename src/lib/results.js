@@ -74,10 +74,11 @@ export async function loadStudy() {
       'extraction_id', extractionIds, q => q.eq('run_type', 'study').order('created_at', { ascending: false }))
     : [];
   const expIds = exps.map(e => e.id);
-  const [scores, reviews, surveys] = await Promise.all([
+  const [scores, reviews, surveys, team] = await Promise.all([
     expIds.length ? inChunks('auto_scores', '*', 'explanation_id', expIds) : [],
     expIds.length ? inChunks('checklist_reviews', 'id, explanation_id, reviewer_id, answers, notes, created_at', 'explanation_id', expIds) : [],
     supabase.from('survey_responses').select('answers, created_at').then(r => (r.error ? [] : r.data)),
+    loadTeam(),
   ]);
   const scoreOf = Object.fromEntries(scores.map(s => [s.explanation_id, s]));
   const reviewsOf = {};
@@ -105,7 +106,17 @@ export async function loadStudy() {
       }
     }
   }
-  return { testDocs, rows, surveys, exps, reviews };
+  return { testDocs, rows, surveys, exps, reviews, team };
+}
+
+/**
+ * Researchers' names and review languages (migration 20270101000000_reviewer_roster.sql).
+ * Empty list if that migration has not been run yet, so nothing else breaks.
+ */
+async function loadTeam() {
+  const { data, error } = await supabase.rpc('research_team');
+  if (error) { console.warn('Reviewer names unavailable:', error.message); return []; }
+  return data ?? [];
 }
 
 /* ---------------- Calculations ---------------- */
@@ -209,11 +220,16 @@ export function outputsCsv(rows) {
   return toCsv(header, lines);
 }
 
-/** One row per checklist review (for inter-rater agreement). */
-export function checklistCsv(rows) {
-  const header = ['test_code', 'language', 'model_provider', 'model_name', 'reviewer_id', 'reviewed_at', ...CHECK_ITEMS, 'pass_pct', 'notes'];
-  const lines = rows.flatMap(r => r.reviews.map(v => [r.code, r.language, PROVIDER_NAME[r.provider], r.output?.model_name, v.reviewer_id, v.created_at,
-    ...CHECK_ITEMS.map(k => v.answers?.[k] ?? ''), passRate(v.answers), v.notes ?? '']));
+/** One row per checklist review (for inter-rater agreement). team: from research_team(), for names and languages. */
+export function checklistCsv(rows, team = []) {
+  const who = Object.fromEntries(team.map(t => [t.reviewer_id, t]));
+  const header = ['test_code', 'language', 'model_provider', 'model_name', 'reviewer_name', 'reviewer_language', 'language_match', 'reviewer_id', 'reviewed_at', ...CHECK_ITEMS, 'pass_pct', 'notes'];
+  const lines = rows.flatMap(r => r.reviews.map(v => {
+    const t = who[v.reviewer_id];
+    const match = t?.review_language ? (t.review_language === r.language ? 'yes' : 'no') : '';
+    return [r.code, r.language, PROVIDER_NAME[r.provider], r.output?.model_name, t?.name ?? '', t?.review_language ?? '', match, v.reviewer_id, v.created_at,
+      ...CHECK_ITEMS.map(k => v.answers?.[k] ?? ''), passRate(v.answers), v.notes ?? ''];
+  }));
   return toCsv(header, lines);
 }
 

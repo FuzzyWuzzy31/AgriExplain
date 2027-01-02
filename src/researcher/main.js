@@ -9,7 +9,7 @@ import { getRunStatus, runComparison, latestOutputs, evaluateOutput, myReview, s
 import { renderMarkdown } from '../lib/explain.js';
 import {
   loadStudy, listTestDocuments, nextTestCode, markTestDocument, unmarkTestDocument, docType, summarize,
-  agreementWithChecklist, surveySummary, outputsCsv, checklistCsv, downloadCsv, PROVIDERS, PROVIDER_NAME, LANGS,
+  agreementWithChecklist, outputsCsv, checklistCsv, downloadCsv, PROVIDERS, PROVIDER_NAME, LANGS,
   isStale, rankStudy,
 } from '../lib/results.js';
 import { isConfigured } from '../lib/supabase.js';
@@ -115,7 +115,6 @@ const activity = [
   ['coin', 'OpenAI credit passed 30% used', 'Yesterday'],
 ];
 
-const survey = { n: 42, items: [['Easy to understand', 4.4], ['Kept the important details', 4.1], ['Useful for my farm', 4.5]] };
 const agreement = [['Source fidelity', 0.74], ['Readability', 0.62], ['Unsupported info', 0.81]];
 
 /* ---------- State ---------- */
@@ -130,7 +129,7 @@ function renderOverview() {
     ['files', String(docs.length), 'Test documents', '1 added this week'],
     ['play', `${runs}/${TOTAL_RUNS * 3}`, 'Model outputs', `${pct(runs, TOTAL_RUNS * 3)}% of the study`],
     ['clipboard', String(checks), 'Checklists done', `${runs - checks} waiting`],
-    ['users', String(survey.n), 'Farmer surveys', 'From the Farmer Dashboard'],
+    ['coin', '$1.78', 'Study cost', 'All three models, all runs'],
   ].map(([ic, v, l, s]) => `<div class="kpi"><span class="kpi-icon">${icon(ic)}</span><b>${v}</b><span>${l}</span><small>${s}</small></div>`).join('');
 
   const credits = [
@@ -768,9 +767,6 @@ function renderResults() {
       <td class="${m.unsup === top('unsup', true) ? 'top' : ''}">${m.unsup}%</td>
       <td class="${m.pass === top('pass') ? 'top' : ''}">${m.pass}%</td></tr>`).join('')}</tbody>`;
 
-  $('#surveyMeta').textContent = `${survey.n} responses · average on a 1–5 scale`;
-  $('#surveyBars').innerHTML = survey.items.map(([l, v]) => `
-    <div class="bar-row wide"><span>${l}</span><span class="bar"><i style="width:${(v / 5) * 100}%;background:var(--green)"></i></span><em>${v.toFixed(1)}</em></div>`).join('');
 
   $('#agree').innerHTML = agreement.map(([l, r]) => `
     <div class="agree-item"><b>r = ${r.toFixed(2)}</b><span>${l}</span><small>${r >= 0.7 ? 'Strong agreement' : 'Moderate agreement'}</small></div>`).join('');
@@ -811,14 +807,14 @@ function studyCounts(rows, testDocs) {
 }
 
 function renderOverviewLive() {
-  const { testDocs, rows, surveys, exps, reviews } = live.study;
+  const { testDocs, rows, exps, reviews } = live.study;
   const c = studyCounts(rows, testDocs);
   const topics = new Set(testDocs.map(d => d.topic).filter(Boolean)).size;
   $('#kpis').innerHTML = [
     ['files', String(testDocs.length), 'Test documents', testDocs.length ? `${topics} topic${topics === 1 ? '' : 's'}` : 'Add them in Test documents'],
     ['play', `${c.done}/${c.needed}`, 'Study outputs', c.needed ? `${pct(c.done, c.needed)}% of the study · ${c.scored} scored` : 'No test documents yet'],
     ['clipboard', `${c.reviewed}/${c.done}`, 'Checklists done', `${c.done - c.reviewed} waiting`],
-    ['users', String(surveys.length), 'Farmer surveys', 'From the Farmer Dashboard'],
+    ['coin', `$${exps.reduce((a, e) => a + Number(e.cost_usd ?? 0), 0).toFixed(2)}`, 'Study cost', 'All three models, all runs'],
   ].map(([ic, v, l, s]) => `<div class="kpi"><span class="kpi-icon">${icon(ic)}</span><b>${v}</b><span>${l}</span><small>${s}</small></div>`).join('');
 
   const st = live.status?.providers;
@@ -897,7 +893,7 @@ function renderDocsLive() {
 }
 
 function renderResultsLive() {
-  const { testDocs, rows, surveys } = live.study;
+  const { testDocs, rows } = live.study;
   $$('#resLang button').forEach(b => b.classList.toggle('on', b.dataset.rl === state.resLang));
   const rs = state.resLang === 'all' ? rows : rows.filter(r => r.language === state.resLang);
   const sum = summarize(rs);
@@ -943,10 +939,6 @@ function renderResultsLive() {
 
   renderOverall(rankStudy(rs));
 
-  const sv = surveySummary(surveys);
-  $('#surveyMeta').textContent = sv.n ? `${sv.n} response${sv.n === 1 ? '' : 's'} · average on a 1–5 scale` : 'No farmer survey responses yet';
-  $('#surveyBars').innerHTML = sv.items.map(([l, v]) => `
-    <div class="bar-row wide"><span>${l}</span><span class="bar"><i style="width:${v == null ? 0 : (v / 5) * 100}%;background:var(--green)"></i></span><em>${num(v, 1)}</em></div>`).join('');
 
   $('#agree').innerHTML = agreementWithChecklist(rs).map(a => `
     <div class="agree-item"><b>${a.r == null ? '—' : 'r = ' + a.r.toFixed(2)}</b><span>${a.label}</span>

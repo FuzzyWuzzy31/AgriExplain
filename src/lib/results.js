@@ -1,4 +1,4 @@
-/* Study data for the Researcher Dashboard: test documents, study runs, scores, checklists, surveys.
+/* Study data for the Researcher Dashboard: test documents, study runs, scores, checklists.
    Only STUDY runs (frozen prompt) on TEST documents count toward the results. */
 import { supabase } from './supabase.js';
 
@@ -74,10 +74,9 @@ export async function loadStudy() {
       'extraction_id', extractionIds, q => q.eq('run_type', 'study').order('created_at', { ascending: false }))
     : [];
   const expIds = exps.map(e => e.id);
-  const [scores, reviews, surveys, team] = await Promise.all([
+  const [scores, reviews, team] = await Promise.all([
     expIds.length ? inChunks('auto_scores', '*', 'explanation_id', expIds) : [],
     expIds.length ? inChunks('checklist_reviews', 'id, explanation_id, reviewer_id, answers, notes, created_at', 'explanation_id', expIds) : [],
-    supabase.from('survey_responses').select('answers, created_at').then(r => (r.error ? [] : r.data)),
     loadTeam(),
   ]);
   const scoreOf = Object.fromEntries(scores.map(s => [s.explanation_id, s]));
@@ -106,7 +105,7 @@ export async function loadStudy() {
       }
     }
   }
-  return { testDocs, rows, surveys, exps, reviews, team };
+  return { testDocs, rows, exps, reviews, team };
 }
 
 /**
@@ -266,11 +265,6 @@ export function agreementWithChecklist(rows) {
   ];
 }
 
-/** Farmer survey averages (1–5). */
-export function surveySummary(surveys) {
-  const items = [['q1', 'Easy to understand'], ['q2', 'Kept the important details'], ['q3', 'Useful for my farm']];
-  return { n: surveys.length, items: items.map(([k, l]) => [l, mean(surveys.map(s => s.answers?.[k]))]) };
-}
 
 /* ---------------- CSV export ---------------- */
 

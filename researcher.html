@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#141615" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>AgriExplain Researcher Dashboard</title>
-<meta name="claude:search" content="A researcher dashboard mock-up for AgriExplain, a study comparing ChatGPT, Gemini and Claude at simplifying agricultural documents. Researchers see API credit usage, a list of test documents, a side-by-side run of the three models on the same text with automatic scores, an assessment checklist for verifying each output against the source, and a results summary with survey results. Clean, neutral admin layout with a sidebar, also usable on a phone.">
+<meta name="claude:search" content="A researcher dashboard mock-up for AgriExplain, a study comparing ChatGPT, Gemini and Claude at simplifying agricultural documents. Researchers see API credit usage, a list of test documents, a side-by-side run of the three models on the same text with automatic scores, an assessment checklist for verifying each output against the source, and a results summary with an overall ranking. Clean, neutral admin layout with a sidebar, also usable on a phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap" rel="stylesheet">
@@ -236,8 +236,7 @@
 
       <div class="r-grid three" id="criteria"></div>
 
-      <div class="r-grid two">
-        <section class="panel">
+      <section class="panel">
           <h2>Summary table</h2>
           <p class="panel-sub">Automatic scores (mean) and checklist pass rate.</p>
           <p class="swipe-hint" aria-hidden="true">Swipe the table sideways to see every score →</p>
@@ -245,12 +244,6 @@
             <table class="r-table" id="summaryTable"></table>
           </div>
         </section>
-        <section class="panel">
-          <h2>Farmer survey <span class="chip plain">Farmer Dashboard</span></h2>
-          <p class="panel-sub" id="surveyMeta"></p>
-          <div id="surveyBars"></div>
-        </section>
-      </div>
 
       <section class="panel">
         <h2>Do the automatic scores agree with the checklist?</h2>
